@@ -1,14 +1,38 @@
 {
     "name": "PMW.Tests.EditMode",
-    "rootNamespace": "PMW.Tests.EditMode",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "PMW.Core", "PMW.Actors", "PMW.Recording"],
-    "includePlatforms": ["Editor"],
+    "rootNamespace": "PMW.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "PMW.Core",
+        "PMW.World",
+        "PMW.Actors",
+        "PMW.Recording",
+        "PMW.Media",
+        "PMW.Gameplay",
+        "PMW.Film",
+        "PMW.App"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
     "autoReferenced": false,
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
-    "versionDefines": [],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

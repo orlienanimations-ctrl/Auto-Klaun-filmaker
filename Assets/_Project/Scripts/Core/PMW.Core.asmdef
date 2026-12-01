@@ -1,14 +1,24 @@
 {
     "name": "PMW.Core",
     "rootNamespace": "PMW.Core",
-    "references": ["Unity.InputSystem"],
+    "references": [
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

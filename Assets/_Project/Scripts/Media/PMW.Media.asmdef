@@ -1,0 +1,24 @@
+{
+    "name": "PMW.Media",
+    "rootNamespace": "PMW.Media",
+    "references": [
+        "PMW.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

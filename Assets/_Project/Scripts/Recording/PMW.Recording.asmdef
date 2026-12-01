@@ -1,14 +1,25 @@
 {
     "name": "PMW.Recording",
     "rootNamespace": "PMW.Recording",
-    "references": ["PMW.Core", "PMW.Actors"],
+    "references": [
+        "PMW.Core",
+        "PMW.Actors"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

@@ -1,14 +1,27 @@
 {
     "name": "PMW.Gameplay",
     "rootNamespace": "PMW.Gameplay",
-    "references": ["PMW.Core", "PMW.World", "PMW.Actors", "PMW.Recording", "Unity.InputSystem", "Unity.Cinemachine"],
+    "references": [
+        "PMW.Core",
+        "PMW.World",
+        "PMW.Actors",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

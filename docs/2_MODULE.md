@@ -1,0 +1,147 @@
+# 2 · Module: Dateien, Zuweisungen, Einstellungen
+
+Alle Skripte liegen unter `Assets/_Project/` und werden **nicht verschoben**. Die Ordnerstruktur legt die
+Assemblies fest.
+
+## Abhängigkeiten
+
+```
+PMW.App  (Bootstrap, Modi, Produktion, gesamte UI)
+ ├── PMW.Gameplay ──┐          PMW.Film ──┬── PMW.Media (Audio, Export)
+ │                  └── PMW.Recording ◄───┘
+ │                         └── PMW.Actors ── PMW.World ── PMW.Core (Services, Events, Input, Kamera-Rig)
+PMW.EditorTools (nur Editor)     PMW.Installer (nur Editor, ohne Abhängigkeiten)
+```
+
+Gameplay und Film kennen sich **nicht**. Sie teilen sich Welt, Actors, Aufnahmen und die `EventBus`-Events.
+Dadurch bleibt alles ein System: Eine Spielszene ist sofort Filmmaterial, und Missionen können Film-Aktionen
+verlangen, z. B. „3 Einstellungen schneiden“.
+
+**Ein Grundsatz gilt überall:** Jede Figur und jedes Fahrzeug ist ein `Actor` mit austauschbarer Steuerung
+(Spieler, KI, Aufnahme-Wiedergabe oder eingefroren). Spiel- und Regiemodus wechseln nur die Steuerung, die Welt wird
+nie neu geladen.
+
+---
+
+## PMW.Core · `Scripts/Core/`
+| Datei | Inhalt |
+|---|---|
+| `Services.cs` | Service-Registry |
+| `EventBus.cs` | Typisierte Events |
+| `Events.cs` | Alle modulübergreifenden Events + `AppMode` |
+| `PMWInput.cs` | Komplette Steuerung im Code (Tastatur/Maus + Gamepad) |
+| `CameraRig.cs` | Einzige Autorität über die Main Camera; Quellen mit Priorität |
+| `FileIO.cs`, `PMWLog.cs` | Speicherpfade, atomares Schreiben, Ids |
+
+**Zuweisen:** nichts.
+**Einstellen:** Mausempfindlichkeit und Invert-Y gibt es im Spiel unter *Einstellungen*.
+
+## PMW.World · `Scripts/World/`
+| Komponente | Wo | Zuweisen |
+|---|---|---|
+| `WorldRoot` | `[PMW_World]` in der Map-Szene (vom Wizard angelegt) | optional *Menu Orbit Center* (Hintergrund des Hauptmenüs), *Kill Height* (Standard −200) |
+| `SpawnPoint` | beliebig viele; einer mit *Is Player Start* | – |
+| `NavArea` | Bereiche für Statisten | *Size*, danach **NavMesh backen** (Inspector-Knopf) |
+| `EnvironmentController` | auf `[PMW_World]` | *Sun* (automatisch), *Looks* (Objekte mit Volume), *Weathers* (Partikel), *Hours Per Minute* (0 = Zeit steht) |
+| `EnvironmentSettings` (Asset) | `Data/Settings/` | Sonnenfarbe/-intensität über den Tag; optional Ambient-/Nebelsteuerung |
+| `PropDefinition`, `PropCatalog` | `Data/Props/` (vom Wizard) | *Required Unlock* = Freischalt-Id aus einer Mission (leer = immer verfügbar) |
+
+## PMW.Actors · `Scripts/Actors/`
+| Datei | Inhalt |
+|---|---|
+| `Actor.cs` | Actor, Registry, Driver-Schnittstelle, Idle/Frozen/Playback-Driver |
+| `Definitions.cs` | `CharacterDefinition`, `VehicleDefinition`, `ActorCatalog` |
+| `ActorFactory.cs` | Baut Figuren und Fahrzeuge zur Laufzeit komplett zusammen, **du musst keine Prefabs bauen** |
+| `CharacterMotor.cs`, `CharacterAnimatorBridge.cs` | Bewegung und Animator-Parameter |
+| `AIWanderDriver.cs` | Statisten (NavMesh-Pfade ohne NavMeshAgent) |
+| `VehicleController.cs` | Arcade-Fahrphysik (ohne WheelCollider), Ein- und Aussteigen |
+
+**Zuweisen pro `CharacterDefinition`:**
+- *Model Prefab* (Synty-Charakter)
+- optional *Display Name*, Geschwindigkeiten, *Required Unlock*
+
+**Zuweisen pro `VehicleDefinition`:** *Model Prefab*. Bei Bedarf anpassen:
+- *Driver Seat* und *Exit Point* (lokale Positionen)
+- *Max Speed*, *Grip*, *Camera Distance*
+
+Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
+
+**Animator-Parameter** (vom Wizard erzeugt, nur bei einem eigenen Controller relevant):
+`Speed` (float), `Grounded` (bool), `VerticalSpeed` (float), `Jump` (trigger), `Emote` (int), `EmoteTrigger` (trigger),
+`Seated` (bool).
+
+## PMW.Recording · `Scripts/Recording/`
+| Datei | Inhalt |
+|---|---|
+| `Take.cs` | Frames (Position, Rotation, Animator-Zustand, Speed, Sichtbarkeit, Sitzen), Events |
+| `TakeRecorder.cs` | Aufnahme mit 30 Hz (*PMWSettings → Recording Sample Rate*), max. 600 s |
+| `ActorPoser.cs` | Zustand lesen/anwenden, gemeinsam genutzt von Aufnahme, Wiedergabe und Snapshots |
+| `TakeSerializer.cs` | Binärformat `.take` (versioniert) |
+| `TakeLibrary.cs` | Takes der Produktion; spawnt fehlende Actors beim Laden |
+
+**Zuweisen:** nichts.
+
+## PMW.Gameplay · `Scripts/Gameplay/`
+| Komponente | Zuweisen / Einstellen |
+|---|---|
+| `PlayerController`, `ThirdPersonCamera` | automatisch erzeugt |
+| `Interactable` | an beliebige Map-Objekte hängen: *Id*, *Prompt*, *Radius*, *On Interact* (UnityEvent, z. B. Tür-Animation) |
+| `MissionMarker` | *Id* (in Missionen referenziert), *Radius* |
+| `MissionDefinition` (Asset, *Create → PMW → Mission*) | Ziele in Reihenfolge, *Unlocks*, *Next*. In **PMWSettings → Missions** eintragen (die erste startet automatisch) |
+
+**Zieltypen** und was in *Target Id* bzw. *Value* gehört:
+
+| Typ | Target Id / Value |
+|---|---|
+| ReachMarker | Marker-Id |
+| Interact | Interactable-Id |
+| EnterVehicle | Fahrzeug-Definition-Id oder leer |
+| Emote | 1–4 oder leer |
+| RecordTake | *Value* = Mindestsekunden |
+| CreateShots | *Value* = Anzahl |
+| ExportMovie | – |
+
+## PMW.Film · `Scripts/Film/`
+| Datei | Inhalt |
+|---|---|
+| `FilmCamera.cs` | Platzierbare Kameras: Brennweite, Folgen, Blickziel, Handkamera, Kamerafahrt |
+| `Sequence.cs` | Schnittdaten: Take-Clips, Shots (Schnitt/Blende, Fahrt), Audio-Cues |
+| `SequencePlayer.cs` | Spielt alles ab, für Vorschau, Ebenen-Aufnahme und Export gleich |
+| `AutoDirector.cs` | Automatische Regie (Totale / Halbnah / Nah, Dialog → Nahaufnahme des Sprechers) |
+| `DirectorTools.cs` | Flugkamera, Auswahl, Verschieben, Drehen |
+
+**Zuweisen:** nichts, das läuft komplett zur Laufzeit.
+
+## PMW.Media · `Scripts/Media/`
+| Datei | Zuweisen / Einstellen |
+|---|---|
+| `AudioLibrary.cs` | Einträge vom Wizard; *Category*, *Volume*; *Subtitle* ist optional |
+| `AudioMixdown.cs` | Offline-Tonmischung für den Export |
+| `CaptureService.cs` | Export Frame für Frame + ffmpeg. *PMWSettings → Ffmpeg Path* ist optional |
+
+## PMW.App · `Scripts/App/`
+| Datei | Inhalt |
+|---|---|
+| `AppController.cs` | Startet automatisch, Modus-Zustandsmaschine, Aufnahme-/Export-Ablauf |
+| `Production.cs` | Produktionsdatei: Spiel- und Filmstand in **einer** `production.json` + `takes/*.take` |
+| `PMWSettings.cs` | zentrale Konfiguration (Resources) |
+| `UI/PMWUI*.cs` | gesamte Oberfläche (IMGUI): keine Canvas, keine Prefabs, keine Fonts nötig |
+
+**PMWSettings, die du anpassen kannst:**
+
+| Gruppe | Felder |
+|---|---|
+| Spieler | *Default Player* |
+| Statisten | *Extras Count*, *Extras Radius*, *Extras Pool* |
+| Inhalt | *Missions*, *Menu Music Id* |
+| Regie | *Auto Direct New Takes*: Auto-Regie nach jedem Take |
+| Export | *Export*-Werte, *Ffmpeg Path* |
+
+## PMW.EditorTools · `Editor/`
+| Menü | Funktion |
+|---|---|
+| PMW → Setup Wizard | alles in einem Fenster |
+| PMW → World → … | Szene vorbereiten, Collider, Spawn, Marker, Nav Areas, Looks, Build Settings |
+| PMW → Content → … | Charaktere, Fahrzeuge, Requisiten, Audio aus der Projekt-Auswahl (Ordner oder Assets) |
+| PMW → Projekt prüfen | Validator mit Ausgabe in der Konsole |
+| PMW → Installer → … | Input System und Input Handling |

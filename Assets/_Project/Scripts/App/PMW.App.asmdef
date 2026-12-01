@@ -1,14 +1,31 @@
 {
     "name": "PMW.App",
     "rootNamespace": "PMW.App",
-    "references": ["PMW.Core", "PMW.World", "PMW.Actors", "PMW.Recording", "PMW.Gameplay", "PMW.Film", "PMW.Capture", "PMW.Audio", "PMW.UI", "Unity.InputSystem", "Unity.Cinemachine"],
+    "references": [
+        "PMW.Core",
+        "PMW.World",
+        "PMW.Actors",
+        "PMW.Recording",
+        "PMW.Media",
+        "PMW.Gameplay",
+        "PMW.Film",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "PMW_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "PMW_INPUTSYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }
