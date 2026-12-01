@@ -1,0 +1,14 @@
+{
+    "name": "PMW.Actors",
+    "rootNamespace": "PMW.Actors",
+    "references": ["PMW.Core", "PMW.World"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

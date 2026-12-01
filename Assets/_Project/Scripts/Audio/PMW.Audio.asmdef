@@ -1,0 +1,14 @@
+{
+    "name": "PMW.Audio",
+    "rootNamespace": "PMW.Audio",
+    "references": ["PMW.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+    "name": "PMW.UI",
+    "rootNamespace": "PMW.UI",
+    "references": ["PMW.Core", "PMW.World", "PMW.Actors", "PMW.Recording", "PMW.Gameplay", "PMW.Film", "PMW.Capture", "PMW.Audio", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
