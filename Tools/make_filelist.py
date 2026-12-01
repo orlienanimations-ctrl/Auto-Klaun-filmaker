@@ -14,7 +14,7 @@ cs = sum(1 for f in files if f.endswith(".cs"))
 asm = sum(1 for f in files if f.endswith(".asmdef"))
 out = ["# Dateiliste", "",
        f"{len(files)} Dateien · {cs} C#-Dateien ({total} Zeilen) · {asm} Assembly-Definitionen.", "",
-       "Unity erzeugt beim ersten Import für jede Datei eine `.meta`-Datei. Diese sind absichtlich nicht enthalten.", "",
+       "Die `.meta`-Dateien mit festen GUIDs liegen im Repository und im Paket bei, sind hier aber nicht einzeln aufgeführt.", "",
        "Prüfsumme = die ersten 16 Zeichen von SHA-256. Kontrolle unter Windows: `certutil -hashfile <Datei> SHA256`.", "",
        "| Datei | Bytes | Zeilen | SHA-256 (Anfang) |", "|---|---|---|---|"] + rows
 open(os.path.join(root, "docs", "DATEILISTE.md"), "w").write("\n".join(out) + "\n")

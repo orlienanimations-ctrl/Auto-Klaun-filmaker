@@ -1,6 +1,6 @@
 # 8 · Unity-6-Kompatibilitätsbericht
 
-Stand: 2026-12-01 · Code-Stand: v0.4 (inkl. Leben/Interaktion/Tastenbelegung)
+Stand: 2026-12-01 · Code-Stand: v0.5 (inkl. Control Center, Interaktions-Bausteine, Objektzustände, Admin-Konsole, Tiere, Innenräume)
 
 ## Was geprüft wurde und wie
 
@@ -56,8 +56,14 @@ Input Systems.
 
 | 5 | v0.4: Ein EditorWindow (`SmartObjectWindow`) lag in einer Sammeldatei | alle | eigene Datei (von der Dateinamensprüfung gefunden) |
 | 6 | v0.4: Wenn das Erzeugen der Input-Aktionen einmal scheitert, blieb das Input-System halb initialisiert | alle | Neuaufbau wird wiederholt (von einem Test gefunden) |
+| 7 | v0.5: Control Center und Validator nutzten `FindObjectsByType(FindObjectsSortMode)` – Warnung CS0618 ab 6.4 | 6.4, 6.6 | über den versionsabhängigen Helfer `WorldRoot.FindAll<T>()` |
+| 8 | v0.5: Ein unbenutztes Feld in der Admin-Konsole erzeugte CS0649 | alle | entfernt |
 
 Keine dieser Stellen hätte die frühere Prüfung gegen Unity 2021.3 gefunden.
+
+Neu in v0.5 gegen die echten Assemblies geprüft: `[SerializeReference]`-Listen mit `SerializedProperty.managedReferenceValue`,
+`ReorderableList`, `TypeCache.GetTypesDerivedFrom`, `DragAndDrop` (Project-Fenster und Hierarchy), `PrefabUtility.InstantiatePrefab`
+/ `SaveAsPrefabAsset`, `Editor.CreateEditor` und `NavMeshBuilder` für zur Laufzeit geladene Innenräume.
 
 Die neuen v0.4-APIs wurden ebenfalls gegen die echten Assemblies geprüft, u. a. Input-System-Rebinding
 (`PerformInteractiveRebinding`, `Save/LoadBindingOverridesAsJson`, `OneModifier`-Composites), `NavMeshAgent` mit

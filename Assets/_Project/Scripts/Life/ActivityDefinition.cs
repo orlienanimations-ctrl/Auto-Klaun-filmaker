@@ -47,6 +47,10 @@ namespace PMW.Life
         [Header("Wer darf das?")]
         public bool AllowPlayer = true;
         public bool AllowNPC = true;
+        [Tooltip("Tiere dürfen diese Aktivität nutzen.")]
+        public bool AllowAnimals;
+        [Tooltip("Nur für Tiere (z. B. aus dem Napf fressen).")]
+        public bool AnimalsOnly;
         [Tooltip("Uhrzeit von–bis (Spielzeit). 0–24 = immer.")]
         public Vector2 Hours = new Vector2(0f, 24f);
 

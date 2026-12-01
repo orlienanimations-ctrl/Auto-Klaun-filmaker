@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using PMW.Actors;
 using PMW.Media;
 using PMW.World;
@@ -180,6 +181,34 @@ namespace PMW.EditorTools
             if (navSettings.agentRadius > 0.6f)
                 r.Add(new Finding(Severity.Info, $"NavMesh-Agentenradius ist {navSettings.agentRadius:0.00} m – enge Türen/Gänge werden evtl. nicht begehbar.", null,
                     "Window → AI → Navigation → Agents → Humanoid → Radius 0.3–0.4, danach Nav Areas neu backen."));
+
+            // Animals, interiors, interactions (v0.5)
+            if (s.Actors != null)
+                foreach (var a in s.Actors.Animals)
+                {
+                    if (a == null) continue;
+                    if (a.ModelPrefab == null) r.Add(new Finding(Severity.Error, $"Tier „{a.DisplayName}“ hat kein Modell-Prefab.", a, "Control Center → Tiere → Tier wählen → Modell-Prefab setzen."));
+                    else if (a.Controller == null) r.Add(new Finding(Severity.Warning, $"Tier „{a.DisplayName}“ hat keinen Animator Controller – es gleitet ohne Animation.", a, "Control Center → Tiere → Controller aus dem Synty-Tierpaket zuweisen."));
+                    else if (!ControlCenterWindow.HasSpeedParam(a.Controller)) r.Add(new Finding(Severity.Warning, $"Controller von Tier „{a.DisplayName}“ hat keinen Float-Parameter „Speed“.", a, "Im Animator-Fenster einen Float „Speed“ anlegen und Idle→Laufen-Übergänge daran knüpfen (Speed > 0.1)."));
+                }
+            foreach (var i in s.Interiors)
+            {
+                if (i == null) continue;
+                if (i.Prefab == null) r.Add(new Finding(Severity.Error, $"Innenraum „{i.Label}“ hat kein Prefab.", i, "Control Center → Gebäude & Innenräume → Innenraum wählen → Prefab setzen."));
+                else if (i.Prefab.GetComponentInChildren<InteriorExit>(true) == null) r.Add(new Finding(Severity.Warning, $"Innenraum „{i.Label}“ hat keinen Ausgang – die Figur kommt nur per Admin-Befehl wieder heraus.", i, "Im Prefab ein Objekt an der Tür anlegen und die Komponente „Interior Exit“ hinzufügen (der Raumbaukasten macht das automatisch)."));
+            }
+            foreach (var e in WorldRoot.FindAll<BuildingEntrance>())
+                if (e.Interior == null) r.Add(new Finding(Severity.Error, $"Gebäudeeingang „{e.name}“ ohne Innenraum.", e, "Eingang auswählen → im Inspector „Interior“ setzen (oder Control Center → Gebäude & Innenräume)."));
+                else if (!s.Interiors.Contains(e.Interior)) r.Add(new Finding(Severity.Info, $"Innenraum „{e.Interior.Label}“ (Eingang „{e.name}“) fehlt in PMWSettings → Innenräume; er wird trotzdem beim Betreten geladen, ist aber nicht in der Admin-Konsole wählbar.", e));
+            foreach (var so in WorldRoot.FindAll<PMW.Life.SmartObject>())
+                foreach (var d in so.Interactions)
+                {
+                    if (d == null) { r.Add(new Finding(Severity.Warning, $"„{so.name}“ hat einen leeren Eintrag in der Interaktionsliste.", so, "Leeren Eintrag im Inspector entfernen.")); continue; }
+                    if (d.Steps.Exists(st => st == null)) r.Add(new Finding(Severity.Error, $"Interaktion „{d.Label}“ enthält einen leeren Baustein.", d, "PMW → Interaktions-Editor → leeren Baustein löschen."));
+                    foreach (var st in d.Steps)
+                        if (st is PMW.Life.TakeInHandStep th && !string.IsNullOrEmpty(th.Child) && !so.GetComponentsInChildren<Transform>(true).Any(t => t.name == th.Child) && !th.Child.Contains("{"))
+                            r.Add(new Finding(Severity.Error, $"„{so.name}“: Interaktion „{d.Label}“ braucht ein Kindobjekt „{th.Child}“.", so, $"Kindobjekt „{th.Child}“ anlegen oder die Interaktion erneut per Control Center/Interaktions-Editor zuweisen (richtet Stift & Zettel automatisch ein)."));
+                }
 
             // Export
             if (PMW.Media.CaptureService.FindFfmpeg(s.FfmpegPath) == null)

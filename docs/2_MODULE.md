@@ -179,3 +179,18 @@ Dateien: `PlayerController.cs`, `PlayerDrivers.cs`, `ThirdPersonCamera.cs`, `Int
 
 > **Regel:** Jede `MonoBehaviour`-/`ScriptableObject`-Klasse liegt in einer gleichnamigen Datei (Unity-Pflicht,
 > geprüft durch `Tools/Unity6Check/unity6check.py`). Dateien nicht umbenennen.
+
+## Neu in v0.5 (Überblick je Modul)
+
+Bedienung: [10_BEDIENUNGSANLEITUNG_v05.md](10_BEDIENUNGSANLEITUNG_v05.md). Keine neue Assembly; die Abhängigkeiten sind unverändert, nur `PMW.Recording` referenziert jetzt zusätzlich `PMW.World` (für Objektzustände).
+
+| Modul | Neue Dateien | Zweck |
+|---|---|---|
+| Core | `PMWCommands.cs` | Erweiterbare Befehlszeile (`Register`, `Execute`, `help`) |
+| World | `ObjectState`, `StateVisual`, `StateText`, `StateVisibility`, `InteriorDefinition`, `BuildingEntrance`, `InteriorExit`, `InteriorService`, `ModularKit`, `RoomBuilder` | Objektzustände und ihre sichtbare Wirkung; Innenräume und Raumbaukasten |
+| Actors | `AnimalDefinition`, `CharacterAppearance`, `StateAttach` | Tiere als eigene Darstellerart; Zubehör an Knochen; Gegenstand in der Hand |
+| Recording / Film | (geändert) `TakeRecorder`, `Take`, `SequencePlayer` | Zustände aufnehmen und an der Zeitposition wiederherstellen |
+| Life | `InteractionDefinition`, `InteractionStep`, `InteractionSteps`, `InteractionRunner`, `InteractionTemplates` | Bausteinsystem (20 Bausteine), gemeinsamer Ablauf für Spieler und NPCs, Vorlagen |
+| Gameplay | (geändert) `PlayerController`, `PlayerDrivers` | Betreten/Verlassen, Interaktionen im E-Menü, Fahrzeuge ab-/aufschließen, Streicheln, Flugmodus |
+| App | `AdminCommands`, `UI/PMWUI.Admin` | Admin-Konsole (F2), 22 Befehle (F3), Charakter-Editor |
+| EditorTools | `ControlCenterWindow`, `InteractionEditorWindow`, `InteractionAssets` | Control Center mit Content Manager, Interaktions-Editor, Vorlagen anlegen/zuweisen |

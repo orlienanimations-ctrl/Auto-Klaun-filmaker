@@ -18,11 +18,12 @@ namespace PMW.EditorTools
             public readonly List<string> Characters = new List<string>();
             public readonly List<string> Vehicles = new List<string>();
             public readonly List<string> Props = new List<string>();
+            public readonly List<string> Animals = new List<string>();
             public readonly List<string> AnimationFolders = new List<string>();
             public readonly SortedSet<string> Packs = new SortedSet<string>();
 
             public string Summary =>
-                $"{Packs.Count} Synty-Pakete · {Characters.Count} Charakter- · {Vehicles.Count} Fahrzeug- · {Props.Count} Requisiten-Prefabs";
+                $"{Packs.Count} Synty-Pakete · {Characters.Count} Charakter- · {Vehicles.Count} Fahrzeug- · {Animals.Count} Tier- · {Props.Count} Requisiten-Prefabs";
         }
 
         static readonly string[] CharacterFolders = { "/characters/", "/character/", "/chars/" };
@@ -42,7 +43,8 @@ namespace PMW.EditorTools
 
                 r.Packs.Add(PackName(path));
                 string file = System.IO.Path.GetFileName(lower);
-                if (ContainsAny(lower, CharacterFolders) || file.StartsWith("sm_chr_") || file.StartsWith("character_")) r.Characters.Add(path);
+                if (lower.Contains("/animals/") || lower.Contains("/animal/") || file.StartsWith("sm_chr_animal") || file.Contains("_animal_")) r.Animals.Add(path);
+                else if (ContainsAny(lower, CharacterFolders) || file.StartsWith("sm_chr_") || file.StartsWith("character_")) r.Characters.Add(path);
                 else if (ContainsAny(lower, VehicleFolders) || file.StartsWith("sm_veh_")) r.Vehicles.Add(path);
                 else if (ContainsAny(lower, PropFolders) || file.StartsWith("sm_prop_")) r.Props.Add(path);
             }

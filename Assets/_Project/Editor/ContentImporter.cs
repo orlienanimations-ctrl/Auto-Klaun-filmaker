@@ -102,6 +102,62 @@ namespace PMW.EditorTools
             return n;
         }
 
+        // ---- Animals ---------------------------------------------------------------------------
+
+        public static int ImportAnimals(IEnumerable<string> prefabPaths)
+        {
+            var settings = PMWEditorUtil.Settings();
+            PMWEditorUtil.EnsureFolder(PMWPaths.Animals);
+            int n = 0;
+            foreach (var path in prefabPaths)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null || prefab.GetComponentInChildren<Renderer>(true) == null) continue;
+                string id = PMWEditorUtil.MakeId(prefab.name);
+                var def = PMWEditorUtil.LoadOrCreate<AnimalDefinition>($"{PMWPaths.Animals}/AnimalDefinition_{id}.asset");
+                def.Id = id;
+                if (string.IsNullOrEmpty(def.DisplayName)) def.DisplayName = PMWEditorUtil.NiceName(prefab.name);
+                def.ModelPrefab = prefab;
+                if (def.Controller == null)
+                {
+                    var anim = prefab.GetComponentInChildren<Animator>(true);
+                    if (anim != null) def.Controller = anim.runtimeAnimatorController;
+                }
+                EditorUtility.SetDirty(def);
+                if (!settings.Actors.Animals.Contains(def)) settings.Actors.Animals.Add(def);
+                n++;
+            }
+            EditorUtility.SetDirty(settings.Actors);
+            AssetDatabase.SaveAssets();
+            return n;
+        }
+
+        // ---- Classification (Content Manager drag & drop) ------------------------------------
+
+        public enum ContentKind { Charakter, Fahrzeug, Tier, Requisite, Audio, Animation, Innenraum, Interaktionsobjekt, Gebaeudeeingang, Spawnpunkt, Ignorieren }
+
+        static readonly string[] AnimalWords = { "animal", "dog", "cat", "horse", "cow", "pig", "bird", "deer", "wolf", "fox", "chicken", "sheep", "rabbit", "bear", "duck", "goat", "rat", "tier", "hund", "katze", "pferd", "kuh", "vogel" };
+
+        public static ContentKind Classify(Object o)
+        {
+            if (o is AudioClip) return ContentKind.Audio;
+            if (o is AnimationClip) return ContentKind.Animation;
+            if (!(o is GameObject go)) return ContentKind.Ignorieren;
+            if (!EditorUtility.IsPersistent(go)) return ContentKind.Interaktionsobjekt; // dragged from the Hierarchy
+            string path = AssetDatabase.GetAssetPath(go).ToLowerInvariant();
+            string n = go.name.ToLowerInvariant();
+            bool skinned = go.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
+            if (skinned && System.Array.Exists(AnimalWords, w => n.Contains(w) || path.Contains("/" + w)))
+                return ContentKind.Tier;
+            if (skinned && (n.StartsWith("sm_chr_") || n.StartsWith("character_") || path.Contains("/characters/") || path.Contains("/chars/")))
+                return ContentKind.Charakter;
+            if (n.StartsWith("sm_veh_") || path.Contains("/vehicles/") || n.Contains("car") || n.Contains("truck") || n.Contains("bike"))
+                return ContentKind.Fahrzeug;
+            if (skinned) return ContentKind.Charakter;
+            if (path.Contains("/interiors/") || n.Contains("interior") || n.Contains("room")) return ContentKind.Innenraum;
+            return ContentKind.Requisite;
+        }
+
         // ---- Props ---------------------------------------------------------------------------
 
         public static int ImportProps(IEnumerable<string> prefabPaths)

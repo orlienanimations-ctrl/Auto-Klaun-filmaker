@@ -3,6 +3,19 @@ using UnityEngine;
 
 namespace PMW.Actors
 {
+    [System.Serializable]
+    public sealed class AttachmentSlot
+    {
+        public string Name = "Zubehör";
+        public GameObject Prefab;
+        public HumanBodyBones Bone = HumanBodyBones.Head;
+        public Vector3 Position;
+        public Vector3 Euler;
+        public Vector3 Scale = Vector3.one;
+        [Tooltip("Beim Erzeugen der Figur sichtbar.")]
+        public bool DefaultOn = true;
+    }
+
     /// <summary>One playable/castable character (usually one Synty character prefab).
     /// Create in bulk: select prefabs, PMW > Content > Create Character Definitions from Selection.</summary>
     [CreateAssetMenu(menuName = "PMW/Character Definition", fileName = "CharacterDefinition_New")]
@@ -28,6 +41,10 @@ namespace PMW.Actors
 
         [Tooltip("Optional unlock id granted by a mission. Empty = always available.")]
         public string RequiredUnlock;
+
+        [Header("Kleidung & Zubehör")]
+        [Tooltip("Hüte, Brillen, Taschen, Rucksäcke … an Knochen befestigt. Im Charakter-Editor ein-/ausschaltbar.")]
+        public List<AttachmentSlot> Attachments = new List<AttachmentSlot>();
 
         public string Label => string.IsNullOrEmpty(DisplayName) ? name : DisplayName;
     }

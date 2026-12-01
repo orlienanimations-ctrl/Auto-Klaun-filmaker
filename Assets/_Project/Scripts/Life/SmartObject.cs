@@ -25,6 +25,8 @@ namespace PMW.Life
         public string Id;
         public string DisplayName;
         public List<ActivityDefinition> Activities = new List<ActivityDefinition>();
+        [Tooltip("Baustein-Interaktionen (PMW → Interaktions-Editor), z. B. Tür öffnen, Etwas aus dem Kühlschrank nehmen.")]
+        public List<InteractionDefinition> Interactions = new List<InteractionDefinition>();
         [Tooltip("Wie nah der Spieler sein muss, damit das Objekt im Menü erscheint (m).")]
         public float InteractionRange = 3f;
         [Tooltip("Slot-Anordnung, falls keine SmartObjectSlot-Kinder vorhanden sind.")]
@@ -77,7 +79,7 @@ namespace PMW.Life
                 float d = (s.ApproachPosition - from).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = s; }
             }
-            if (best != null) _reserved[best] = actor.Id;
+            if (best != null) { _reserved[best] = actor.Id; UpdateOccupiedState(); }
             return best;
         }
 
@@ -86,6 +88,14 @@ namespace PMW.Life
             var remove = new List<SmartObjectSlot>();
             foreach (var kv in _reserved) if (actor == null || kv.Value == actor.Id) remove.Add(kv.Key);
             foreach (var s in remove) _reserved.Remove(s);
+            if (remove.Count > 0) UpdateOccupiedState();
+        }
+
+        /// <summary>Mirrors occupancy into the object state "besetzt" (ja/nein) if the object has an ObjectState.</summary>
+        void UpdateOccupiedState()
+        {
+            var st = GetComponent<PMW.World.ObjectState>();
+            if (st != null) st.Set("besetzt", _reserved.Count > 0 ? "ja" : "nein");
         }
 
         public bool IsUsedBy(Actor actor)

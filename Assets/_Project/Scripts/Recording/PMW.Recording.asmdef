@@ -3,6 +3,7 @@
     "rootNamespace": "PMW.Recording",
     "references": [
         "PMW.Core",
+        "PMW.World",
         "PMW.Actors"
     ],
     "includePlatforms": [],

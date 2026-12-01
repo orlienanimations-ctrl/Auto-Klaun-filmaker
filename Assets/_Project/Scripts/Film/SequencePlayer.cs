@@ -3,6 +3,7 @@ using PMW.Actors;
 using PMW.Core;
 using PMW.Media;
 using PMW.Recording;
+using PMW.World;
 using UnityEngine;
 
 namespace PMW.Film
@@ -123,6 +124,20 @@ namespace PMW.Film
                     if (_selection.TryGetValue(tr.ActorId, out var cur) && (cur.Priority > prio || (cur.Priority == prio && cur.Key > key)))
                         continue;
                     _selection[tr.ActorId] = new Selection { Priority = prio, Key = key, Track = tr, Local = Mathf.Clamp(local, 0f, dur) };
+                }
+            }
+
+            // Object states (doors, fridge, notes, held objects …): later clips override earlier ones.
+            for (int ci = 0; ci < Data.Clips.Count; ci++)
+            {
+                var clip = Data.Clips[ci];
+                if (clip.Muted || t < clip.Start) continue;
+                var take = Library.Get(clip.TakeId);
+                if (take == null) continue;
+                foreach (var kv in take.StatesAt(t - clip.Start))
+                {
+                    var st = ObjectState.Find(kv.Key.obj);
+                    if (st != null) st.SetSilently(kv.Key.key, kv.Value, instant: true);
                 }
             }
 

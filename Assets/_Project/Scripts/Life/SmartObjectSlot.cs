@@ -18,7 +18,7 @@ namespace PMW.Life
         public Vector3 ApproachPosition => transform.TransformPoint(ApproachOffset);
         public Pose UsePose => new Pose(transform.position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
 
-        public bool Supports(ActivityDefinition a) => OnlyFor == null || OnlyFor.Count == 0 || OnlyFor.Contains(a);
+        public bool Supports(ActivityDefinition a) => OnlyFor == null || OnlyFor.Count == 0 || (a != null && OnlyFor.Contains(a));
 
         void OnDrawGizmos()
         {

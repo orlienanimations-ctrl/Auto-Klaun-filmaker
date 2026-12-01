@@ -48,43 +48,108 @@ namespace PMW.Actors
             actor.Kind = ActorKind.Character;
             actor.DefinitionId = def.Id;
 
+            BuildLivingModel(actor, motor, def.ModelPrefab, def.AvatarOverride,
+                def.ControllerOverride != null ? def.ControllerOverride : DefaultCharacterController, def.Height, def.Radius, def.Label);
+            var look = root.AddComponent<CharacterAppearance>();
+            look.Definition = def;
+
+            root.SetActive(true);
+            return actor;
+        }
+
+        /// <summary>Creates the visual model + animator for characters and animals (also used when swapping models).</summary>
+        static void BuildLivingModel(Actor actor, CharacterMotor motor, GameObject prefab, Avatar avatarOverride,
+                                     RuntimeAnimatorController ctrl, float height, float radius, string label)
+        {
             Transform model;
-            if (def.ModelPrefab != null)
+            if (prefab != null)
             {
-                model = Object.Instantiate(def.ModelPrefab, root.transform).transform;
+                model = Object.Instantiate(prefab, actor.transform).transform;
                 model.localPosition = Vector3.zero;
                 model.localRotation = Quaternion.identity;
                 StripPhysics(model.gameObject);
             }
             else
             {
-                PMWLog.Warn($"Character '{def.Label}' has no model prefab – using a capsule placeholder.");
+                PMWLog.Warn($"'{label}' has no model prefab – using a capsule placeholder.");
                 var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 Object.DestroyImmediate(cap.GetComponent<Collider>());
-                cap.transform.SetParent(root.transform, false);
-                cap.transform.localPosition = new Vector3(0f, def.Height * 0.5f, 0f);
-                cap.transform.localScale = new Vector3(def.Radius * 2f, def.Height * 0.5f, def.Radius * 2f);
+                cap.transform.SetParent(actor.transform, false);
+                cap.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
+                cap.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
                 model = cap.transform;
             }
             model.name = "Model";
             actor.Model = model;
 
             var anim = model.GetComponentInChildren<Animator>();
-            if (anim == null && def.ModelPrefab != null) anim = model.gameObject.AddComponent<Animator>();
+            if (anim == null && prefab != null) anim = model.gameObject.AddComponent<Animator>();
             if (anim != null)
             {
-                if (def.AvatarOverride != null) anim.avatar = def.AvatarOverride;
-                var ctrl = def.ControllerOverride != null ? def.ControllerOverride : DefaultCharacterController;
+                if (avatarOverride != null) anim.avatar = avatarOverride;
                 if (ctrl != null) anim.runtimeAnimatorController = ctrl;
-                else PMWLog.Warn("No Animator Controller assigned (PMWSettings > Character Controller). Run the Setup Wizard.");
+                else PMWLog.Warn($"No Animator Controller for '{label}' (PMWSettings / Definition). Run the Setup Wizard.");
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                if (anim.avatar == null) PMWLog.Warn($"Character '{def.Label}' has no Avatar – humanoid animations will not play.", def);
                 var bridge = model.gameObject.AddComponent<CharacterAnimatorBridge>();
                 bridge.Init(anim, motor);
             }
             actor.Animator = anim;
+        }
 
+        /// <summary>Swaps the model of an existing character (character editor). Keeps id, position, driver and needs.</summary>
+        public static void ReplaceCharacterModel(Actor actor, CharacterDefinition def)
+        {
+            if (actor == null || def == null || actor.Kind != ActorKind.Character) return;
+            if (actor.Model != null) Object.DestroyImmediate(actor.Model.gameObject);
+            BuildLivingModel(actor, actor.Motor, def.ModelPrefab, def.AvatarOverride,
+                def.ControllerOverride != null ? def.ControllerOverride : DefaultCharacterController, def.Height, def.Radius, def.Label);
+            actor.DefinitionId = def.Id;
+            actor.SetVisible(true);
+            if (actor.Animator != null) actor.Animator.speed = actor.Driver is IPosingDriver ? 0f : 1f;
+            var look = actor.GetComponent<CharacterAppearance>();
+            if (look != null) { look.Definition = def; look.ResetToDefaults(); }
+        }
+
+        public static Actor SpawnAnimal(AnimalDefinition def, string actorId, Vector3 pos, Quaternion rot)
+        {
+            if (def == null) { PMWLog.Error("SpawnAnimal: definition is null."); return null; }
+            float height = def.Height, radius = def.Radius;
+            if ((height <= 0f || radius <= 0f) && def.ModelPrefab != null)
+            {
+                // Bounds straight from the prefab asset (no instantiation needed).
+                var pt = def.ModelPrefab.transform;
+                if (TryGetLocalMeshBounds(pt, pt, out var bb))
+                {
+                    if (height <= 0f) height = Mathf.Max(0.3f, bb.max.y);
+                    if (radius <= 0f) radius = Mathf.Clamp(Mathf.Min(bb.extents.x, bb.extents.z), 0.12f, height * 0.5f);
+                }
+            }
+            if (height <= 0f) height = 0.6f;
+            if (radius <= 0f) radius = 0.25f;
+
+            var root = new GameObject("Animal_" + def.Label);
+            root.SetActive(false);
+            root.transform.SetPositionAndRotation(pos, rot);
+            var cc = root.AddComponent<CharacterController>();
+            cc.height = Mathf.Max(height, radius * 2f + 0.01f);
+            cc.radius = radius;
+            cc.center = new Vector3(0f, cc.height * 0.5f, 0f);
+            cc.stepOffset = Mathf.Min(0.3f, cc.height * 0.3f);
+            cc.skinWidth = 0.02f;
+            var motor = root.AddComponent<CharacterMotor>();
+            motor.WalkSpeed = def.WalkSpeed;
+            motor.RunSpeed = def.RunSpeed;
+            motor.JumpHeight = 0f;
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.enabled = false;
+            root.AddComponent<CharacterNavigator>();
+            var actor = root.AddComponent<Actor>();
+            actor.Id = ActorRegistry.UniqueId(string.IsNullOrEmpty(actorId) ? def.Id : actorId);
+            actor.DisplayName = def.Label;
+            actor.Kind = ActorKind.Animal;
+            actor.DefinitionId = def.Id;
+            BuildLivingModel(actor, motor, def.ModelPrefab, null, def.Controller, cc.height, radius, def.Label);
             root.SetActive(true);
             return actor;
         }
@@ -143,6 +208,11 @@ namespace PMW.Actors
             actor.DefinitionId = def.Id;
             actor.Model = model;
 
+            // States for lock/unlock and occupancy (shown in menus, recorded into takes).
+            var state = root.AddComponent<PMW.World.ObjectState>();
+            state.Id = "veh:" + actor.Id;
+            state.Initial.Add(new PMW.World.StateEntry { Key = VehicleController.LockedKey, Value = "nein" });
+
             root.SetActive(true);
             vc.SetSimulated(false); // parked until a driver takes over
             return actor;
@@ -152,6 +222,12 @@ namespace PMW.Actors
         public static Actor SpawnFromCatalog(ActorKind kind, string definitionId, string actorId, Vector3 pos, Quaternion rot)
         {
             if (Catalog == null) { PMWLog.Error("ActorFactory.Catalog not set."); return null; }
+            if (kind == ActorKind.Animal)
+            {
+                var an = Catalog.FindAnimal(definitionId);
+                if (an == null) { PMWLog.Warn($"Animal definition '{definitionId}' not found in catalog."); return null; }
+                return SpawnAnimal(an, actorId, pos, rot);
+            }
             if (kind == ActorKind.Vehicle)
             {
                 var v = Catalog.FindVehicle(definitionId);

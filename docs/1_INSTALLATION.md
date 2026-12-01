@@ -11,6 +11,8 @@ In Unity selbst wurde noch nichts ausgeführt, siehe [7_FUNKTIONSSTATUS.md](7_FU
 
 ---
 
+> **Ab v0.5:** Fast alles in dieser Anleitung geht auch über **PMW → Control Center** (ein Fenster für Import per Drag & Drop, Charaktere, Map, Innenräume, Interaktionen, Film und Prüfung). Siehe [10_BEDIENUNGSANLEITUNG_v05.md](10_BEDIENUNGSANLEITUNG_v05.md).
+
 ## A. Was kommt wohin?
 
 | Aus dem Repository | Ziel in deinem Unity-Projekt | Hinweis |

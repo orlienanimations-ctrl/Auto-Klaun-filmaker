@@ -115,5 +115,19 @@ namespace PMW.Recording
         }
 
         public bool HasActor(string actorId) => FindTrack(actorId) != null;
+
+        /// <summary>Object states at local time t (latest "state" event per object+key with time ≤ t).</summary>
+        public Dictionary<(string obj, string key), string> StatesAt(float t)
+        {
+            var result = new Dictionary<(string, string), string>();
+            foreach (var e in Events)
+            {
+                if (e.Action != PMW.Core.ActorActions.State || e.Time > t + 1e-4f || string.IsNullOrEmpty(e.Payload)) continue;
+                int i = e.Payload.IndexOf('=');
+                if (i <= 0) continue;
+                result[(e.ActorId, e.Payload.Substring(0, i))] = e.Payload.Substring(i + 1); // events are in time order
+            }
+            return result;
+        }
     }
 }

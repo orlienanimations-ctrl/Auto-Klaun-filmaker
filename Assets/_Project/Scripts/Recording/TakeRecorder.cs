@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using PMW.Actors;
 using PMW.Core;
+using PMW.World;
 using UnityEngine;
 
 namespace PMW.Recording
@@ -24,10 +25,10 @@ namespace PMW.Recording
         Func<Actor, bool> _filter;
         readonly Dictionary<string, ActorTrack> _tracks = new Dictionary<string, ActorTrack>();
         float _nextSample;
-        IDisposable _actionSub;
+        IDisposable _actionSub, _stateSub;
 
         void Awake() => Services.Register(this);
-        void OnDestroy() { Services.Unregister(this); _actionSub?.Dispose(); }
+        void OnDestroy() { Services.Unregister(this); _actionSub?.Dispose(); _stateSub?.Dispose(); }
 
         /// <param name="filter">Which actors to record. Null = every recordable actor.</param>
         public void StartRecording(string takeName, Func<Actor, bool> filter = null, bool layered = false)
@@ -46,6 +47,12 @@ namespace PMW.Recording
             _nextSample = 0f;
             IsRecording = true;
             _actionSub = EventBus.Subscribe<ActorActionEvent>(OnActorAction);
+            _stateSub = EventBus.Subscribe<ObjectStateChangedEvent>(OnStateChanged);
+            // Starting point of every object state, so playback/scrubbing restores the world exactly.
+            foreach (var st in ObjectState.All)
+                if (st != null)
+                    foreach (var kv in st.Values)
+                        Current.Events.Add(new TakeEvent { Time = 0f, ActorId = st.Id, Action = ActorActions.State, Payload = kv.Key + "=" + kv.Value });
             SampleAll(0f);
             EventBus.Publish(new RecordingStartedEvent { Layered = layered });
         }
@@ -58,6 +65,8 @@ namespace PMW.Recording
             IsRecording = false;
             _actionSub?.Dispose();
             _actionSub = null;
+            _stateSub?.Dispose();
+            _stateSub = null;
 
             var take = Current;
             Current = null;
@@ -72,6 +81,8 @@ namespace PMW.Recording
             IsRecording = false;
             _actionSub?.Dispose();
             _actionSub = null;
+            _stateSub?.Dispose();
+            _stateSub = null;
             Current = null;
         }
 
@@ -113,6 +124,12 @@ namespace PMW.Recording
                 if (track.Frames.Count > 0 && Mathf.Approximately(track.Frames[track.Frames.Count - 1].Time, time)) continue;
                 track.Frames.Add(f);
             }
+        }
+
+        void OnStateChanged(ObjectStateChangedEvent e)
+        {
+            if (!IsRecording) return;
+            Current.Events.Add(new TakeEvent { Time = Elapsed, ActorId = e.ObjectId, Action = ActorActions.State, Payload = e.Key + "=" + e.Value });
         }
 
         void OnActorAction(ActorActionEvent e)

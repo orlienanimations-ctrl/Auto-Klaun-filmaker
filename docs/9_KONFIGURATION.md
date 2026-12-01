@@ -14,19 +14,27 @@ Alle Einstellungen sind **Assets oder Komponenten im Inspector**. Die wichtigste
 | Interaktionsreichweite des Spielers | `[PMW]` → PlayerController → Interact Range (im Play-Modus) bzw. SmartObject → Interaction Range |
 | Wie entschlossen oder sprunghaft NPCs sind | LifeSettings → KI-Entscheidungen |
 | Tasten | im Spiel: Esc → Einstellungen → Tastenbelegung |
+| **Alles an einem Ort (v0.5)** | **PMW → Control Center** – jeder Bereich zeigt die zugehörigen Einstellungen direkt |
+| Ablauf einer Interaktion (Tür, Kühlschrank, Schreiben …) | PMW → Interaktions-Editor |
+| Startzustand eines Objekts (Tür zu, Kühlschrankinhalt …) | Objekt → Object State → Initial |
+| Zubehör einer Figur | `CharacterDefinition_*` → Attachments (oder Control Center → Kleidung & Zubehör) |
+| Tier-Tempo und -Bedürfnisse | `Data/Actors/Animals/AnimalDefinition_*` |
+| Innenraum und Eintrittspunkt | `Data/Interiors/Interior_*` → Prefab, Entry Point Name |
 
 ---
 
 ## PMWSettings (`Assets/_Project/Resources/PMWSettings`)
 | Feld | Wirkung |
 |---|---|
-| Actors | Katalog aller Figuren und Fahrzeuge (vom Import gefüllt) |
+| Actors | Katalog aller Figuren, Fahrzeuge und Tiere (vom Import gefüllt) |
 | Default Player | Figur, mit der eine neue Produktion startet |
 | Character Controller | Animator Controller (vom Wizard erzeugt) |
 | Extras Count / Extras Radius | Anzahl der Statisten und der Bereich um den Spawn, in dem sie erscheinen |
 | Extras Pool | Welche Figuren als Statisten erscheinen (leer = alle) |
 | **Life** | Leben-Einstellungen (siehe unten). Leer = eingebaute Standardwerte |
 | Switch Includes Extras | Auch zu Statisten wechseln können (C/X) |
+| **Interactions** (v0.5) | Interaktionen, die im Spiel über die Admin-Konsole (F2 → Welt) zugewiesen werden können |
+| **Interiors** (v0.5) | Innenräume, die in der Admin-Konsole und mit `interior <id>` wählbar sind |
 | Props, Audio, Environment, Missions, Menu Music Id | Inhalte |
 | Recording Sample Rate | Aufnahme-Abtastrate (30 = flüssig, 60 = genauer, größere Dateien) |
 | Auto Direct New Takes | Nach jeder Aufnahme automatisch Kameraschnitte erzeugen |
@@ -155,3 +163,55 @@ Im Spiel: **Esc → Einstellungen → Tastenbelegung**.
 - „Speichern“ schreibt `pmw_input.json` in den Persistent-Data-Ordner, „Alles auf Standard“ stellt die Standardwerte
   wieder her.
 - Maus- und Gamepad-Empfindlichkeit und Invert Y stehen unter „Allgemein“.
+
+## v0.5 – neue Assets und Komponenten
+
+### InteractionDefinition (`Data/Interactions/Interaction_*`)
+| Feld | Wirkung |
+|---|---|
+| Id | Eindeutige Kennung (Vorlagen: door_open, door_close, door_lock, door_unlock, fridge_take, write_note, pet_animal) |
+| Menu Label / Category / Description | Text im E-Menü, Gruppe im Editor, Beschreibung |
+| Allow Player / Allow NPC | Wer die Interaktion benutzen darf |
+| Show When Unavailable | Bei nicht erfüllter Voraussetzung ausgegraut zeigen (sonst ausblenden) |
+| Player Can Cancel | Bewegen/Springen bricht ab |
+| Effects | Bedürfnis-Wirkung am Ende (auch Grundlage der NPC-Entscheidung) |
+| Tags | Stichworte für Tagesabläufe (z. B. food, fun) |
+| Steps | Die Bausteine – im Interaktions-Editor bearbeiten |
+
+### AnimalDefinition (`Data/Actors/Animals/AnimalDefinition_*`)
+| Feld | Standard | Wirkung |
+|---|---|---|
+| Model Prefab / Controller | – | Modell und Animator (Float „Speed“ nötig) |
+| Height / Radius | 0 = automatisch | Kollisionskapsel; automatisch aus den Modellmaßen |
+| Walk / Run Speed | 1,2 / 4 m/s | Tempo |
+| Need Ids | leer = hunger, thirst, energy | Welche Bedürfnisse das Tier hat |
+| Tags / Required Unlock | – | Wie bei Figuren |
+
+### InteriorDefinition (`Data/Interiors/Interior_*`)
+| Feld | Standard | Wirkung |
+|---|---|---|
+| Id / Display Name | – | Kennung (`interior <id>`) und Anzeigename |
+| Prefab | – | Der Innenraum |
+| Entry Point Name | Eingang | Kindobjekt, an dem die Figur erscheint |
+| Build Nav Mesh | an | Navigation beim Laden erzeugen |
+
+### ModularKit (Raumbaukasten)
+| Feld | Standard | Wirkung |
+|---|---|---|
+| Tile Size | 2,5 m | Kachelgröße der Teile |
+| Floor / Ceiling / Wall / Wall Door / Wall Window | – | Modulare Teile |
+| Wall Height | 3 m | Höhe der Decke |
+| Pivot Centered | aus | an, wenn der Pivot der Teile in der Mitte liegt (sonst an der Ecke) |
+| Wall Yaw Offset | 0° | Drehung, falls Wände anders ausgerichtet sind |
+
+### Komponenten an Szenenobjekten
+| Komponente | Felder |
+|---|---|
+| Object State | Id (leer = Hierarchy-Pfad), Initial (Startzustände) |
+| State Visual | Rules: Key, Value, Target, Mode (Rotation/Position/Active/Scale), Vector, Active |
+| State Text | zeigt Zustand „text“ (Position, Größe, Farbe, Zeilenlänge) |
+| State Attach | Key (gehalten_von), Bone, Hand Position/Euler |
+| State Visibility | Zustand „sichtbar“ = nein blendet aus |
+| Building Entrance | Interior, Label, Return Point (optional), Range |
+| Interior Exit | Label, Range |
+| SmartObject | v0.5 zusätzlich: Interactions (Liste der Interaktionen) |

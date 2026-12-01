@@ -66,6 +66,9 @@ namespace PMW.App
         public ThirdPersonCamera PlayerCamera { get; private set; }
         public PlayerController Player { get; private set; }
         public LifeSystem Life { get; private set; }
+        public InteriorService Interiors { get; private set; }
+        /// <summary>Actors created via Admin Console / commands (for "alle entfernen").</summary>
+        public readonly List<string> AdminSpawned = new List<string>();
         public MissionService Missions { get; private set; }
         public AudioService Audio { get; private set; }
         public CaptureService Capture { get; private set; }
@@ -147,6 +150,10 @@ namespace PMW.App
             Audio.Library = Settings.Audio;
             Capture = gameObject.AddComponent<CaptureService>();
             Capture.FfmpegPathOverride = Settings.FfmpegPath;
+
+            Interiors = new InteriorService(Settings.Interiors);
+            Services.Register(Interiors);
+            AdminCommands.Register(this);
 
             _menuCam = gameObject.AddComponent<MenuOrbitCamera>();
             _menuCam.World = World;
@@ -259,7 +266,7 @@ namespace PMW.App
             foreach (var a in ActorRegistry.All)
             {
                 if (a == null) continue;
-                if (a.Kind == ActorKind.Character && a.CurrentVehicle == null) a.SetDriver(Life.CreateDriver());
+                if (a.IsLiving && a.CurrentVehicle == null) a.SetDriver(Life.CreateDriver());
                 else a.SetDriver(null);
             }
 
@@ -469,7 +476,18 @@ namespace PMW.App
             foreach (var c in data.Cast)
             {
                 var a = ActorFactory.SpawnFromCatalog(c.Kind, c.DefinitionId, c.ActorId, c.Position, c.Rotation);
-                if (a != null) { a.Id = c.ActorId; if (!string.IsNullOrEmpty(c.DisplayName)) a.DisplayName = c.DisplayName; }
+                if (a == null) continue;
+                a.Id = c.ActorId;
+                if (!string.IsNullOrEmpty(c.DisplayName)) a.DisplayName = c.DisplayName;
+                var look = a.GetComponent<CharacterAppearance>();
+                if (look != null && c.Attachments != null && c.Attachments.Count > 0) look.SetEnabled(c.Attachments);
+            }
+            Interiors.LoadAll(data.LoadedInteriors);
+            foreach (var os in data.ObjectStates)
+            {
+                var st = ObjectState.Find(os.Id);
+                if (st == null) continue;
+                foreach (var e in os.Values) st.SetSilently(e.Key, e.Value);
             }
             foreach (var c in data.Cast)
             {
@@ -520,6 +538,8 @@ namespace PMW.App
                     Rotation = a.transform.rotation,
                     VehicleActorId = a.CurrentVehicle != null ? a.CurrentVehicle.GetComponent<Actor>().Id : null
                 };
+                var lookSave = a.GetComponent<CharacterAppearance>();
+                if (lookSave != null) entry.Attachments = new List<string>(lookSave.Enabled);
                 if (useSnapshot && _liveSnapshot.TryGetValue(a.Id, out var snap))
                 {
                     entry.Position = snap.frame.Position;
@@ -528,6 +548,11 @@ namespace PMW.App
                 }
                 Production.Cast.Add(entry);
             }
+            Production.ObjectStates.Clear();
+            foreach (var st in ObjectState.All)
+                if (st != null && !st.Id.StartsWith("actor:"))
+                    Production.ObjectStates.Add(new ObjectStateEntry { Id = st.Id, Values = st.Snapshot() });
+            Production.LoadedInteriors = new List<string>(Interiors.LoadedIds);
             Production.LifeStates.Clear();
             foreach (var a in ActorRegistry.All)
             {
@@ -647,6 +672,45 @@ namespace PMW.App
             var a = ActorFactory.SpawnVehicle(def, def.Id, p, Quaternion.Euler(0f, Rig.transform.eulerAngles.y + 90f, 0f));
             if (a != null && Mode == AppMode.Director) a.SetDriver(FrozenDriver.Instance);
             return a;
+        }
+
+        public Actor AddAnimal(AnimalDefinition def)
+        {
+            if (def == null) return null;
+            var p = PointInView();
+            var a = ActorFactory.SpawnAnimal(def, def.Id, p, Quaternion.Euler(0f, Rig.transform.eulerAngles.y + 180f, 0f));
+            if (a != null) a.SetDriver(Mode == AppMode.Director ? (IActorDriver)FrozenDriver.Instance : Life.CreateDriver());
+            return a;
+        }
+
+        /// <summary>Removes an actor (not the player character). Returns false with a reason.</summary>
+        public bool RemoveActor(Actor a, out string reason)
+        {
+            reason = null;
+            if (a == null) { reason = "Nichts gefunden."; return false; }
+            if (Production != null && a.Id == Production.PlayerActorId) { reason = "Die Spielfigur kann nicht entfernt werden."; return false; }
+            if (a == Player.Character) { reason = "Die gesteuerte Figur kann nicht entfernt werden."; return false; }
+            if (Sequence.ActorsInSequence().Contains(a.Id)) { reason = a.Label + " ist in Aufnahmen enthalten (erst Takes entfernen)."; return false; }
+            if (a.Vehicle != null && a.Vehicle.Occupant != null) a.Vehicle.Exit();
+            AdminSpawned.Remove(a.Id);
+            a.gameObject.SetActive(false);
+            Destroy(a.gameObject);
+            return true;
+        }
+
+        /// <summary>The non-player actor closest to the controlled character (or the camera).</summary>
+        public Actor NearestActor(float maxDistance = 15f)
+        {
+            Vector3 from = Player.Character != null ? Player.Character.transform.position : Rig.transform.position;
+            Actor best = null;
+            float bestD = maxDistance * maxDistance;
+            foreach (var a in ActorRegistry.All)
+            {
+                if (a == null || a == Player.Character || a == Player.Vehicle) continue;
+                float d = (a.transform.position - from).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = a; }
+            }
+            return best;
         }
 
         public void SetPlayerActor(Actor a)

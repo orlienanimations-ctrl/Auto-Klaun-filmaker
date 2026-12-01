@@ -31,7 +31,7 @@ namespace PMW.Life
         public string CurrentTarget { get; internal set; }
         LifeSettings _settings;
 
-        public void Init(LifeSettings settings, Actor actor)
+        public void Init(LifeSettings settings, Actor actor, IList<string> onlyNeeds = null)
         {
             _settings = settings;
             Actor = actor;
@@ -41,6 +41,7 @@ namespace PMW.Life
             foreach (var n in settings.Needs)
             {
                 if (n == null || Find(n.Id) != null) continue;
+                if (onlyNeeds != null && onlyNeeds.Count > 0 && !onlyNeeds.Contains(n.Id)) continue;
                 Needs.Add(new NeedState
                 {
                     Id = n.Id,

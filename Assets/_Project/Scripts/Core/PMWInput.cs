@@ -59,6 +59,9 @@ namespace PMW.Core
         public static InputAction SwitchPrev { get; private set; }
         public static InputAction NeedsPanel { get; private set; }
         public static InputAction Record { get; private set; }
+        public static InputAction FlyDescend { get; private set; }
+        public static InputAction AdminConsole { get; private set; }
+        public static InputAction CommandConsole { get; private set; }
 
         // ---- Camera ---------------------------------------------------------------------------
         public static InputAction LookMouse { get; private set; }
@@ -123,6 +126,7 @@ namespace PMW.Core
             SwitchPrev = Button(player, "switch_prev", "Vorheriger Charakter", InputCategory.Spieler, "<Keyboard>/x", "<Gamepad>/leftShoulder");
             NeedsPanel = Button(player, "needs", "Bedürfnisse anzeigen", InputCategory.Spieler, "<Keyboard>/n", "<Gamepad>/rightStickPress");
             Record = Button(player, "record", "Aufnahme starten/stoppen", InputCategory.Spieler, "<Keyboard>/r", "<Gamepad>/select");
+            FlyDescend = Button(player, "fly_descend", "Flugmodus: runter (hoch = Springen)", InputCategory.Spieler, "<Keyboard>/leftCtrl", "<Gamepad>/buttonEast");
 
             // Camera
             LookMouse = Single(camera, "look_mouse", "Umsehen (Maus)", InputCategory.Kamera, InputActionType.Value, "<Mouse>/delta", null, rebindable: false);
@@ -133,6 +137,8 @@ namespace PMW.Core
             ToggleDirector = Button(general, "toggle_director", "Spiel ↔ Regie wechseln", InputCategory.Allgemein, "<Keyboard>/tab", "<Gamepad>/buttonNorth");
             Pause = Button(general, "pause", "Menü / Abbrechen", InputCategory.Allgemein, "<Keyboard>/escape", "<Gamepad>/start");
             Help = Button(general, "help", "Hilfe", InputCategory.Allgemein, "<Keyboard>/f1", null);
+            AdminConsole = Button(general, "admin", "Admin Console", InputCategory.Allgemein, "<Keyboard>/f2", null);
+            CommandConsole = Button(general, "commands", "Befehlskonsole", InputCategory.Allgemein, "<Keyboard>/f3", null);
 
             // Director
             FlyMove = Vector(director, "fly_move", "Kamera fliegen", InputCategory.Regie, "w", "s", "a", "d", null);

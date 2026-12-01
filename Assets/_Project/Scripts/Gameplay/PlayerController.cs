@@ -132,6 +132,13 @@ namespace PMW.Gameplay
 
             if (MenuOpen) { UpdateMenu(); return; }
 
+            if (Character.Driver is InteractionDriver idrv)
+            {
+                var step = idrv.Runner.CurrentStep;
+                Prompt = idrv.Runner.Context?.Definition != null ? idrv.Runner.Context.Definition.Label + (step != null ? "  –  " + step.DisplayName : "") : null;
+                return;
+            }
+
             if (Character.Driver is ActivityDriver ad)
             {
                 var r = ad.Runner;
@@ -205,6 +212,16 @@ namespace PMW.Gameplay
                 if (to.sqrMagnitude > 0.25f && Vector3.Dot(Character.transform.forward, to.normalized) < 0.2f) continue;
                 if (to.sqrMagnitude < best) { best = to.sqrMagnitude; bestC = c; }
             }
+            foreach (var e in WorldRoot.FindAll<BuildingEntrance>())
+            {
+                Vector3 to = e.transform.position - me; to.y = 0f;
+                if (to.magnitude <= e.Range && to.sqrMagnitude < best) { best = to.sqrMagnitude; bestC = e; }
+            }
+            foreach (var x in WorldRoot.FindAll<InteriorExit>())
+            {
+                Vector3 to = x.transform.position - me; to.y = 0f;
+                if (to.magnitude <= x.Range && to.sqrMagnitude < best) { best = to.sqrMagnitude; bestC = x; }
+            }
             foreach (var so in SmartObject.All)
             {
                 if (so == null) continue;
@@ -219,14 +236,18 @@ namespace PMW.Gameplay
         Component Candidate(Collider col)
         {
             var so = col.GetComponentInParent<SmartObject>();
-            if (so != null && so.Activities.Count > 0) return so;
+            if (so != null && (so.Activities.Count > 0 || so.Interactions.Count > 0)) return so;
+            var entrance = col.GetComponentInParent<BuildingEntrance>();
+            if (entrance != null) return entrance;
+            var exit = col.GetComponentInParent<InteriorExit>();
+            if (exit != null) return exit;
             var it = col.GetComponentInParent<Interactable>();
             if (it != null) return it;
             var actor = col.GetComponentInParent<Actor>();
             if (actor != null && actor != Character)
             {
                 if (actor.Vehicle != null && actor.Vehicle.Occupant == null) return actor;
-                if (actor.Kind == ActorKind.Character && actor.CurrentVehicle == null) return actor;
+                if (actor.IsLiving && actor.CurrentVehicle == null) return actor;
             }
             return null;
         }
@@ -248,6 +269,8 @@ namespace PMW.Gameplay
             switch (c)
             {
                 case SmartObject so: _focusLabel = so.Label; break;
+                case BuildingEntrance be: _focusLabel = be.MenuLabel; break;
+                case InteriorExit ie: _focusLabel = ie.Label; break;
                 case Interactable it: _focusLabel = it.Prompt; break;
                 case Actor a: _focusLabel = a.Vehicle != null ? "Fahrzeug: " + a.Label : a.Label; break;
             }
@@ -261,7 +284,22 @@ namespace PMW.Gameplay
             MenuTitle = _focusLabel;
             switch (_focus)
             {
+                case BuildingEntrance be:
+                    MenuOptions.Add(new InteractionOption { Label = be.MenuLabel, Enabled = be.Interior != null, Hint = be.Interior == null ? "kein Innenraum zugewiesen" : "", Execute = () => EnterBuilding(be) });
+                    break;
+                case InteriorExit ie:
+                    MenuOptions.Add(new InteractionOption { Label = ie.Label, Enabled = true, Execute = ExitBuilding });
+                    break;
                 case SmartObject so:
+                    foreach (var inter in so.Interactions)
+                    {
+                        if (inter == null || !inter.AllowPlayer) continue;
+                        var def = inter;
+                        var ctx = new InteractionContext { Actor = Character, Target = so.gameObject, Smart = so, Definition = def, IsPlayer = true };
+                        bool can = def.CanStart(ctx, out var why);
+                        if (!can && !def.ShowWhenUnavailable) continue;
+                        MenuOptions.Add(new InteractionOption { Label = def.Label, Enabled = can, Hint = can ? def.Description : why, Execute = () => StartInteraction(def, so.gameObject) });
+                    }
                     foreach (var a in so.Activities)
                     {
                         if (a == null || !a.AllowPlayer) continue;
@@ -278,8 +316,24 @@ namespace PMW.Gameplay
                     MenuOptions.Add(new InteractionOption { Label = it.Prompt, Enabled = true, Execute = () => it.Interact(Character) });
                     break;
                 case Actor actor when actor.Vehicle != null:
-                    MenuOptions.Add(new InteractionOption { Label = "Einsteigen", Enabled = actor.Vehicle.Occupant == null, Execute = () => EnterVehicle(actor.Vehicle) });
+                {
+                    var vs = actor.GetComponent<ObjectState>();
+                    bool locked = vs != null && vs.Is(VehicleController.LockedKey, "ja");
+                    MenuOptions.Add(new InteractionOption { Label = "Einsteigen", Enabled = actor.Vehicle.Occupant == null && !locked, Hint = locked ? "verriegelt" : "", Execute = () => EnterVehicle(actor.Vehicle) });
+                    if (vs != null)
+                        MenuOptions.Add(new InteractionOption
+                        {
+                            Label = locked ? "Aufschließen" : "Abschließen", Enabled = true,
+                            Execute = () => { vs.Set(VehicleController.LockedKey, locked ? "nein" : "ja"); Notify.Show(actor.Label + (locked ? " aufgeschlossen." : " abgeschlossen."), 2f); }
+                        });
                     break;
+                }
+                case Actor animal when animal.Kind == ActorKind.Animal:
+                {
+                    var pet = Services.TryGet<LifeSystem>(out var lsys) ? lsys.PetInteraction : null;
+                    if (pet != null) MenuOptions.Add(new InteractionOption { Label = pet.Label, Enabled = true, Execute = () => StartInteraction(pet, animal.gameObject) });
+                    break;
+                }
                 case Actor person:
                     var life = Services.TryGet<LifeSystem>(out var ls) ? ls : null;
                     var talk = life != null ? life.FindConversationActivity() : null;
@@ -347,6 +401,35 @@ namespace PMW.Gameplay
                 if (Character == actor && actor.Driver == (IActorDriver)driver) actor.SetDriver(_charDriver);
             });
             actor.SetDriver(driver);
+        }
+
+        public void StartInteraction(InteractionDefinition def, GameObject target)
+        {
+            var actor = Character;
+            InteractionDriver driver = null;
+            driver = new InteractionDriver(def, target, ok =>
+            {
+                if (Character == actor && actor.Driver == (IActorDriver)driver) actor.SetDriver(_charDriver);
+            });
+            actor.SetDriver(driver);
+        }
+
+        void EnterBuilding(BuildingEntrance be)
+        {
+            if (!Services.TryGet<InteriorService>(out var interiors) || be.Interior == null) return;
+            var pose = interiors.Enter(Character.Id, be);
+            Character.Motor?.Teleport(pose.position, pose.rotation);
+            if (_cam != null) _cam.SnapBehindTarget();
+            Notify.Show(be.Interior.Label, 2f);
+        }
+
+        void ExitBuilding()
+        {
+            if (!Services.TryGet<InteriorService>(out var interiors)) return;
+            var fallback = Services.TryGet<WorldRoot>(out var w) ? w.PlayerSpawnPose : new Pose(Vector3.zero, Quaternion.identity);
+            var pose = interiors.Exit(Character.Id, fallback);
+            Character.Motor?.Teleport(pose.position, pose.rotation);
+            if (_cam != null) _cam.SnapBehindTarget();
         }
 
         void Talk(Actor person, ActivityDefinition talk)

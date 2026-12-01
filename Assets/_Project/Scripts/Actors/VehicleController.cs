@@ -10,6 +10,9 @@ namespace PMW.Actors
     [RequireComponent(typeof(Rigidbody))]
     public sealed class VehicleController : MonoBehaviour
     {
+        /// <summary>ObjectState key: "ja" = verriegelt.</summary>
+        public const string LockedKey = "verriegelt";
+
         public VehicleDefinition Definition;
 
         [HideInInspector] public float Throttle;   // -1..1

@@ -15,6 +15,10 @@ namespace PMW.Actors
         public float Gravity = -20f;
         public float Acceleration = 14f;
         public float TurnSpeed = 720f;
+        [Tooltip("Admin: Faktor auf Lauf- und Renngeschwindigkeit.")]
+        public float SpeedMultiplier = 1f;
+        [Tooltip("Admin: Flugmodus (keine Schwerkraft, hoch/runter per SetVerticalInput).")]
+        public bool Flying;
 
         public CharacterController Controller { get; private set; }
         public bool Grounded { get; private set; } = true;
@@ -43,6 +47,10 @@ namespace PMW.Actors
         }
 
         public void RequestJump() => _jumpRequested = true;
+
+        float _verticalInput;
+        /// <summary>-1..1, only used while flying.</summary>
+        public void SetVerticalInput(float v) => _verticalInput = Mathf.Clamp(v, -1f, 1f);
 
         public void ClearInput()
         {
@@ -80,7 +88,7 @@ namespace PMW.Actors
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            float targetSpeed = _moveInput.magnitude * (_sprint ? RunSpeed : WalkSpeed);
+            float targetSpeed = _moveInput.magnitude * (_sprint ? RunSpeed : WalkSpeed) * Mathf.Max(0.05f, SpeedMultiplier);
             Vector3 targetVel = _moveInput.sqrMagnitude > 0.0001f ? _moveInput.normalized * targetSpeed : Vector3.zero;
             _velocity = Vector3.MoveTowards(_velocity, targetVel, Acceleration * dt);
 
@@ -88,6 +96,14 @@ namespace PMW.Actors
             {
                 var targetRot = Quaternion.LookRotation(_moveInput, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, TurnSpeed * dt);
+            }
+
+            if (Flying)
+            {
+                Grounded = false;
+                _vy = _verticalInput * RunSpeed * Mathf.Max(0.05f, SpeedMultiplier);
+                Controller.Move((_velocity + Vector3.up * _vy) * dt);
+                return;
             }
 
             Grounded = Controller.isGrounded;

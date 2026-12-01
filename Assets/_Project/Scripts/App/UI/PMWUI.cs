@@ -40,6 +40,7 @@ namespace PMW.App
         void Update()
         {
             if (PMWRebinder.IsBusy) return;
+            UpdateAdminToggles();
             if (PMWInput.Pressed(PMWInput.Help) && _app.Mode != AppMode.MainMenu) _helpOpen = !_helpOpen;
             if (_app.Mode == AppMode.Play && PMWInput.Pressed(PMWInput.NeedsPanel)) _needsExpanded = !_needsExpanded;
             bool menuUsedEscape = _app.Player.MenuOpen || _app.Player.MenuClosedFrame == Time.frameCount;
@@ -68,6 +69,8 @@ namespace PMW.App
                 case AppMode.Director: DrawDirector(); break;
                 case AppMode.Export: DrawExportProgress(); break;
             }
+            if (_app.Mode == AppMode.Play) DrawInteractionPrompts();
+            if (_adminOpen) DrawAdmin();
             if (_settingsOpen) DrawSettings();
             if (_helpOpen) DrawHelp();
             DrawToasts();
@@ -172,7 +175,7 @@ namespace PMW.App
 
             GUI.Label(new Rect(20, H - 40, W - 40, 30),
                 $"[{K(PMWInput.Interact)}] Interagieren   [{K(PMWInput.SwitchNext)}/{K(PMWInput.SwitchPrev)}] Figur wechseln   [{K(PMWInput.Record)}] Aufnahme   " +
-                $"[{K(PMWInput.ToggleDirector)}] Regie   [{K(PMWInput.NeedsPanel)}] Bedürfnisse   [{K(PMWInput.Pause)}] Menü   [{K(PMWInput.Help)}] Hilfe", Theme.Small);
+                $"[{K(PMWInput.ToggleDirector)}] Regie   [{K(PMWInput.NeedsPanel)}] Bedürfnisse   [{K(PMWInput.AdminConsole)}] Admin   [{K(PMWInput.Pause)}] Menü   [{K(PMWInput.Help)}] Hilfe", Theme.Small);
 
         }
 

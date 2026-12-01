@@ -20,6 +20,8 @@ namespace PMW.Life
         /// <summary>True in game mode. False = needs frozen, NPC brains idle.</summary>
         public bool Running { get; set; }
         public int AutoTaggedCount { get; private set; }
+        /// <summary>Built-in "Streicheln" interaction for animals.</summary>
+        public InteractionDefinition PetInteraction { get; private set; }
 
         readonly List<CharacterLife> _lives = new List<CharacterLife>();
         readonly List<Actor> _candidates = new List<Actor>();
@@ -31,6 +33,7 @@ namespace PMW.Life
             Instance = this;
             Services.Register(this);
             Settings = settings != null ? settings : LifeDefaults.Create().Settings;
+            PetInteraction = InteractionTemplates.CreatePetAnimal();
             ActorRegistry.Added += OnActorAdded;
             foreach (var a in ActorRegistry.All) OnActorAdded(a);
         }
@@ -44,10 +47,16 @@ namespace PMW.Life
 
         void OnActorAdded(Actor a)
         {
-            if (a == null || a.Kind != ActorKind.Character || Settings == null) return;
+            if (a == null || !a.IsLiving || Settings == null) return;
             var life = a.GetComponent<CharacterLife>();
             if (life == null) life = a.gameObject.AddComponent<CharacterLife>();
-            life.Init(Settings, a);
+            IList<string> only = null;
+            if (a.Kind == ActorKind.Animal)
+            {
+                var def = ActorFactory.Catalog != null ? ActorFactory.Catalog.FindAnimal(a.DefinitionId) : null;
+                only = def != null && def.NeedIds.Count > 0 ? def.NeedIds : new List<string> { "hunger", "thirst", "energy" };
+            }
+            life.Init(Settings, a, only);
             if (!_lives.Contains(life)) _lives.Add(life);
         }
 
@@ -117,6 +126,7 @@ namespace PMW.Life
             bool stayHome = routine != null && routine.StayNearHome(hour);
             Vector3 pos = actor.transform.position;
             float maxSqr = Settings.MaxSearchRadius * Settings.MaxSearchRadius;
+            bool animal = actor.Kind == ActorKind.Animal;
 
             foreach (var so in SmartObject.All)
             {
@@ -128,7 +138,7 @@ namespace PMW.Life
                 if (stayHome && (p - life.Home).sqrMagnitude > Settings.HomeRadius * Settings.HomeRadius * 4f) continue;
                 foreach (var a in so.Activities)
                 {
-                    if (a == null || !a.AllowNPC || !a.AvailableAt(hour)) continue;
+                    if (a == null || !a.AvailableAt(hour) || !Allowed(a, animal)) continue;
                     if (so.FreeSlotCount(a) == 0 && !so.IsUsedBy(actor)) continue;
                     result.Add(new UtilityPlanner.Option
                     {
@@ -136,11 +146,25 @@ namespace PMW.Life
                         RoutineBonus = routine != null ? routine.BonusFor(a, hour) : 0f
                     });
                 }
+                if (animal) continue;
+                foreach (var i in so.Interactions)
+                {
+                    if (i == null || !i.AllowNPC || i.Effects.Count == 0) continue;
+                    if (so.Slots.Count > 0 && so.FreeSlotCount(null) == 0 && !so.IsUsedBy(actor)) continue;
+                    var ctx = new InteractionContext { Actor = actor, Target = so.gameObject, Smart = so, Definition = i };
+                    if (!i.CanStart(ctx, out _)) continue;
+                    result.Add(new UtilityPlanner.Option
+                    {
+                        Interaction = i, Target = so, Distance = Mathf.Sqrt(dSqr),
+                        RoutineBonus = routine != null ? routine.BonusForTags(i.Tags, hour) : 0f
+                    });
+                }
             }
 
             foreach (var a in Settings.Activities)
             {
-                if (a == null || !a.AllowNPC || !a.AvailableAt(hour)) continue;
+                if (a == null || !a.AvailableAt(hour) || !Allowed(a, animal)) continue;
+                if (animal && a.Kind == ActivityKind.Conversation) continue;
                 float bonus = routine != null ? routine.BonusFor(a, hour) : 0f;
                 switch (a.Kind)
                 {
@@ -156,6 +180,8 @@ namespace PMW.Life
                 }
             }
         }
+
+        static bool Allowed(ActivityDefinition a, bool animal) => animal ? a.AllowAnimals : a.AllowNPC && !a.AnimalsOnly;
 
         Actor FindChatPartner(Actor self)
         {
@@ -188,7 +214,7 @@ namespace PMW.Life
         public ActivityDefinition FindStrollActivity()
         {
             if (Settings == null) return null;
-            foreach (var a in Settings.Activities) if (a != null && a.Kind == ActivityKind.Stroll && a.AllowNPC) return a;
+            foreach (var a in Settings.Activities) if (a != null && a.Kind == ActivityKind.Stroll && (a.AllowNPC || a.AllowAnimals)) return a;
             return null;
         }
 

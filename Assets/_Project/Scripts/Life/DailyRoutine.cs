@@ -42,6 +42,19 @@ namespace PMW.Life
             return b;
         }
 
+        public float BonusForTags(IList<string> tags, float hour)
+        {
+            float b = 0f;
+            if (tags == null) return b;
+            foreach (var block in Blocks)
+            {
+                if (block == null || !block.Contains(hour)) continue;
+                foreach (var tag in block.PreferredTags)
+                    if (tags.Contains(tag)) { b += block.Bonus; break; }
+            }
+            return b;
+        }
+
         public bool StayNearHome(float hour)
         {
             foreach (var block in Blocks) if (block != null && block.StayNearHome && block.Contains(hour)) return true;

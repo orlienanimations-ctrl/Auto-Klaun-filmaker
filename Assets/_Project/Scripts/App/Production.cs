@@ -20,6 +20,14 @@ namespace PMW.App
         public Vector3 Position;
         public Quaternion Rotation = Quaternion.identity;
         public string VehicleActorId; // character sitting in this vehicle
+        public List<string> Attachments = new List<string>(); // enabled clothing/accessories
+    }
+
+    [Serializable]
+    public sealed class ObjectStateEntry
+    {
+        public string Id;
+        public List<StateEntry> Values = new List<StateEntry>();
     }
 
     [Serializable]
@@ -53,6 +61,8 @@ namespace PMW.App
         public SequenceData Sequence = new SequenceData();
         public GameProgressData Progress = new GameProgressData();
         public List<LifeStateEntry> LifeStates = new List<LifeStateEntry>();
+        public List<ObjectStateEntry> ObjectStates = new List<ObjectStateEntry>();
+        public List<string> LoadedInteriors = new List<string>();
         public float SequenceCursor;
     }
 
@@ -101,6 +111,8 @@ namespace PMW.App
             data.Sequence = data.Sequence ?? new SequenceData();
             data.Progress = data.Progress ?? new GameProgressData();
             data.LifeStates = data.LifeStates ?? new List<LifeStateEntry>();
+            data.ObjectStates = data.ObjectStates ?? new List<ObjectStateEntry>();
+            data.LoadedInteriors = data.LoadedInteriors ?? new List<string>();
             return data;
         }
 

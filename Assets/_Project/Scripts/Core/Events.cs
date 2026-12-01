@@ -26,6 +26,8 @@ namespace PMW.Core
         public const string Speak = "speak";
         public const string Jump = "jump";
         public const string Activity = "activity";
+        public const string State = "state";
+        public const string Interaction = "interaction";
     }
 
     // ---- Recording ---------------------------------------------------------------------------
@@ -42,6 +44,11 @@ namespace PMW.Core
     public struct MissionCompletedEvent { public string MissionId; }
     public struct UnlockedEvent { public string UnlockId; }
     public struct ControlledCharacterChangedEvent { public string ActorId; }
+
+    // ---- World -------------------------------------------------------------------------------
+    /// <summary>A live (gameplay) change of an object state – recorded into takes.</summary>
+    public struct ObjectStateChangedEvent { public string ObjectId; public string Key; public string Value; }
+    public struct InteriorChangedEvent { public string ActorId; public string InteriorId; public bool Entered; }
 
     public static class Notify
     {

@@ -36,6 +36,12 @@ namespace PMW.App
         [Tooltip("Auch zu Statisten wechseln können (Charakterwechsel).")]
         public bool SwitchIncludesExtras;
 
+        [Header("Interaktionen & Gebäude")]
+        [Tooltip("Baustein-Interaktionen, die in der Admin Console zugewiesen werden können (Interaktions-Editor).")]
+        public List<InteractionDefinition> Interactions = new List<InteractionDefinition>();
+        [Tooltip("Innenräume, die Gebäude-Eingänge öffnen können.")]
+        public List<InteriorDefinition> Interiors = new List<InteriorDefinition>();
+
         [Header("Content")]
         public PropCatalog Props;
         public AudioLibrary Audio;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace PMW.Actors
 {
-    public enum ActorKind { Character = 0, Vehicle = 1 }
+    public enum ActorKind { Character = 0, Vehicle = 1, Animal = 2 }
 
     /// <summary>
     /// Exchangeable control source of an actor: player input, AI, or recorded playback.
@@ -90,6 +90,9 @@ namespace PMW.Actors
         }
 
         public string Label => string.IsNullOrEmpty(DisplayName) ? name : DisplayName;
+
+        /// <summary>Characters and animals: walk, have needs, play activities.</summary>
+        public bool IsLiving => Kind == ActorKind.Character || Kind == ActorKind.Animal;
     }
 
     /// <summary>Marker for drivers that receive player input (used e.g. to show needs of the controlled character).</summary>

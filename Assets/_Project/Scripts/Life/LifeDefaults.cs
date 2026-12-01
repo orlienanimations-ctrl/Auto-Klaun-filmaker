@@ -73,6 +73,13 @@ namespace PMW.Life
             Act("talk", "Unterhalten", ActivityKind.Conversation, ActivityAnim.Talk, 6f, 12f, "social", ("social", 45f), ("fun", 10f));
             var stroll = Act("stroll", "Spazieren gehen", ActivityKind.Stroll, ActivityAnim.None, 2f, 4f, "fun,outside", ("fun", 12f), ("social", 3f));
             stroll.AllowPlayer = false;
+            stroll.AllowAnimals = true;
+
+            // Animals
+            var feed = Act("animal_eat", "Fressen", ActivityKind.AtObject, ActivityAnim.Eat, 6f, 10f, "food,animal", ("hunger", 60f), ("thirst", 40f));
+            feed.AlignToSlot = false; feed.AllowAnimals = true; feed.AnimalsOnly = true; feed.AllowPlayer = false;
+            var animalRest = Act("animal_rest", "Dösen", ActivityKind.InPlace, ActivityAnim.Lie, 15f, 30f, "sleep,rest,animal", ("energy", 60f));
+            animalRest.AllowAnimals = true; animalRest.AnimalsOnly = true; animalRest.AllowPlayer = false;
 
             c.Routine = ScriptableObject.CreateInstance<DailyRoutine>();
             c.Routine.name = "Routine_Standard";
@@ -103,6 +110,7 @@ namespace PMW.Life
             Rule("Waschbecken", "sink,basin,waschbecken", SlotLayout.Front, 0.45f, wash, drink);
             Rule("Dusche / Bad", "shower,dusche,bathtub", SlotLayout.Front, 0.3f, shower);
             Rule("Fernseher", "tv,television,fernseher", SlotLayout.Front, 2.2f, tv);
+            Rule("Futternapf", "bowl,napf,trough,futter,feeder", SlotLayout.Front, 0.4f, feed);
             Rule("Tür", "door,tuer,tür", SlotLayout.Front, 0.6f, door);
             // Doors only work when they are separate objects with their pivot on the hinge – off by default.
             c.Rules.Rules[c.Rules.Rules.Count - 1].Enabled = false;

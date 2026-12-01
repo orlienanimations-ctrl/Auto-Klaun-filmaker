@@ -16,6 +16,9 @@ namespace PMW.EditorTools
         public const string Data = Root + "/Data";
         public const string Characters = Data + "/Actors/Characters";
         public const string Vehicles = Data + "/Actors/Vehicles";
+        public const string Animals = Data + "/Actors/Animals";
+        public const string Interactions = Data + "/Interactions";
+        public const string Interiors = Data + "/Interiors";
         public const string ActorCatalog = Data + "/Actors/ActorCatalog.asset";
         public const string Props = Data + "/Props";
         public const string PropCatalog = Data + "/Props/PropCatalog.asset";

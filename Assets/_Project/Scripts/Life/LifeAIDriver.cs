@@ -21,6 +21,7 @@ namespace PMW.Life
         Actor _actor;
         CharacterLife _life;
         ActivityRunner _runner;
+        readonly InteractionRunner _interaction = new InteractionRunner();
         Mode _mode;
         float _pause, _reconsider, _currentScore;
         readonly Dictionary<string, float> _blocked = new Dictionary<string, float>();
@@ -31,7 +32,7 @@ namespace PMW.Life
         public LifeAIDriver(LifeSystem system) { _sys = system; }
 
         public ActivityRunner Runner => _runner;
-        public bool CanChat => _runner != null && _runner.CanBeInterruptedForChat;
+        public bool CanChat => _runner != null && _runner.CanBeInterruptedForChat && !_interaction.IsRunning;
 
         public void Attach(Actor actor)
         {
@@ -46,6 +47,7 @@ namespace PMW.Life
         public void Detach()
         {
             _runner?.Abort();
+            _interaction.Abort();
             _actor = null;
         }
 
@@ -65,6 +67,14 @@ namespace PMW.Life
                     break;
                 case Mode.Deciding:
                     Decide();
+                    break;
+                case Mode.Running when _interaction.Status != InteractionRunner.State.Idle:
+                    _interaction.Tick(dt);
+                    if (_interaction.IsRunning) break;
+                    if (_interaction.Status == InteractionRunner.State.Failed && _interaction.Context?.Smart != null)
+                        _blocked[_interaction.Context.Smart.Id] = Time.time + s.BlockedObjectCooldown;
+                    _interactionDone();
+                    Pause(Random.Range(s.PauseBetween.x, s.PauseBetween.y));
                     break;
                 case Mode.Running:
                     _runner.Tick(dt);
@@ -127,6 +137,20 @@ namespace PMW.Life
             }
 
             var o = _options[best];
+            if (o.Interaction != null)
+            {
+                var so = o.Target as SmartObject;
+                if (so != null && _interaction.Start(o.Interaction, _actor, so.gameObject, isPlayer: false))
+                {
+                    Status = o.Interaction.Label + " – " + so.Label;
+                    _currentScore = score;
+                    _mode = Mode.Running;
+                    return;
+                }
+                if (so != null) _blocked[so.Id] = Time.time + _sys.Settings.BlockedObjectCooldown;
+                Pause(0.4f);
+                return;
+            }
             bool ok = StartOption(o);
             if (!ok)
             {
@@ -137,7 +161,7 @@ namespace PMW.Life
             }
             _currentScore = score;
             _reconsider = _sys.Settings.ReconsiderSeconds;
-            Status = o.Activity.Label + (o.Target is SmartObject t ? " – " + t.Label : o.Target is Actor p ? " – " + p.Label : "");
+            Status = o.Label + (o.Target is SmartObject t ? " – " + t.Label : o.Target is Actor p ? " – " + p.Label : "");
             _mode = Mode.Running;
         }
 
@@ -157,6 +181,8 @@ namespace PMW.Life
             }
         }
 
+        void _interactionDone() => _interaction.Reset();
+
         /// <summary>Interrupt only for a critical need that the current activity does not address.</summary>
         void Reconsider()
         {
@@ -174,7 +200,7 @@ namespace PMW.Life
             int best = UtilityPlanner.Best(_options, _needs, _params, null, out float score);
             if (best >= 0 && score > _currentScore + _sys.Settings.SwitchMargin && _options[best].Activity != _runner.Activity)
             {
-                Status = "Unterbricht für " + _options[best].Activity.Label;
+                Status = "Unterbricht für " + _options[best].Label;
                 _runner.Cancel(); // finishes cleanly (exit animation), next decision picks the urgent need
             }
         }

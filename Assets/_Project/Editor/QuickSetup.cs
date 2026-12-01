@@ -35,6 +35,8 @@ namespace PMW.EditorTools
             Step("Charaktere importieren", () => log.Add($"  {ContentImporter.ImportCharacters(scan.Characters, true)} Charaktere"));
             Step("Fahrzeuge importieren", () => log.Add($"  {ContentImporter.ImportVehicles(scan.Vehicles)} Fahrzeuge"));
             Step("Requisiten importieren", () => log.Add($"  {ContentImporter.ImportProps(scan.Props)} Requisiten"));
+            Step("Tiere importieren", () => log.Add($"  {ContentImporter.ImportAnimals(scan.Animals)} Tiere"));
+            Step("Interaktions-Vorlagen anlegen", () => log.Add($"  {InteractionAssets.CreateTemplateAssets()} Vorlagen"));
 
             Step("Animationen suchen + Animator Controller bauen", () =>
             {

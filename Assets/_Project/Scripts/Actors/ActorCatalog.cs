@@ -9,10 +9,17 @@ namespace PMW.Actors
     {
         public List<CharacterDefinition> Characters = new List<CharacterDefinition>();
         public List<VehicleDefinition> Vehicles = new List<VehicleDefinition>();
+        public List<AnimalDefinition> Animals = new List<AnimalDefinition>();
 
         public CharacterDefinition FindCharacter(string id)
         {
             foreach (var c in Characters) if (c != null && c.Id == id) return c;
+            return null;
+        }
+
+        public AnimalDefinition FindAnimal(string id)
+        {
+            foreach (var a in Animals) if (a != null && a.Id == id) return a;
             return null;
         }
 

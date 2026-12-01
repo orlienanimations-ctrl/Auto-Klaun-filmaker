@@ -38,7 +38,11 @@ namespace PMW.Gameplay
             fwd = fwd.sqrMagnitude > 0.001f ? fwd.normalized : Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             _motor.SetMoveInput(fwd * mv.y + right * mv.x, PMWInput.Held(PMWInput.Sprint));
-            if (PMWInput.Pressed(PMWInput.Jump))
+            if (_motor.Flying)
+            {
+                _motor.SetVerticalInput((PMWInput.Held(PMWInput.Jump) ? 1f : 0f) - (PMWInput.Held(PMWInput.FlyDescend) ? 1f : 0f));
+            }
+            else if (PMWInput.Pressed(PMWInput.Jump))
             {
                 _motor.RequestJump();
                 EventBus.Publish(new ActorActionEvent { ActorId = _actor.Id, Action = ActorActions.Jump });

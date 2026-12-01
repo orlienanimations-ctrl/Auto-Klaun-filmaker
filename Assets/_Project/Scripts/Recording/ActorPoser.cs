@@ -12,7 +12,7 @@ namespace PMW.Recording
             var f = new ActorFrame { Time = time, Position = t.position, Rotation = t.rotation };
             if (actor.Visible) f.Flags |= FrameFlags.Visible;
 
-            if (actor.Kind == ActorKind.Character)
+            if (actor.IsLiving)
             {
                 var motor = actor.Motor;
                 if (motor != null)
@@ -61,7 +61,7 @@ namespace PMW.Recording
 
             actor.SetVisible(f.Has(FrameFlags.Visible));
 
-            if (actor.Kind == ActorKind.Character)
+            if (actor.IsLiving)
             {
                 if (actor.Motor != null) actor.Motor.SetPosedSpeed(f.Speed);
                 var anim = actor.Animator;

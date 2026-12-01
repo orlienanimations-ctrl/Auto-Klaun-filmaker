@@ -26,6 +26,9 @@ namespace PMW.Life
             public float RoutineBonus;
             public bool IsCurrent;
             public object Target;     // SmartObject, partner Actor, or null
+            public InteractionDefinition Interaction; // building-block interaction instead of an activity
+
+            public string Label => Interaction != null ? Interaction.Label : Activity != null ? Activity.Label : "?";
         }
 
         public sealed class Params
@@ -35,12 +38,16 @@ namespace PMW.Life
             public float Randomness = 0.06f;
         }
 
-        public static float NeedScore(ActivityDefinition a, IList<NeedInput> needs)
+        public static float NeedScore(ActivityDefinition a, IList<NeedInput> needs) => a == null ? 0f : NeedScore(a.Effects, needs);
+
+        public static float NeedScore(IList<NeedEffect> effects, IList<NeedInput> needs)
         {
             float s = 0f;
+            if (effects == null) return s;
             foreach (var n in needs)
             {
-                float gain = a.EffectOn(n.Id);
+                float gain = 0f;
+                foreach (var e in effects) if (e.NeedId == n.Id) gain += e.Amount;
                 if (gain <= 0f) continue;
                 float useful = Mathf.Min(gain, 100f - n.Value);
                 if (useful <= 0f) continue;
@@ -51,7 +58,7 @@ namespace PMW.Life
 
         public static float Score(in Option o, IList<NeedInput> needs, Params p, float jitter01)
         {
-            float s = NeedScore(o.Activity, needs);
+            float s = o.Interaction != null ? NeedScore(o.Interaction.Effects, needs) : NeedScore(o.Activity, needs);
             s += o.RoutineBonus * (0.5f + 0.5f * Mathf.Clamp01(s * 4f)); // routine matters more when there is also a need
             s -= o.Distance / 100f * p.DistancePenaltyPer100m;
             if (o.IsCurrent) s += p.CommitmentBonus;
