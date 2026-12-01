@@ -1,0 +1,112 @@
+# Dateiliste
+
+102 Dateien · 72 C#-Dateien (8411 Zeilen) · 12 Assembly-Definitionen.
+
+Unity erzeugt beim ersten Import für jede Datei eine `.meta`-Datei. Diese sind absichtlich nicht enthalten.
+
+Prüfsumme = die ersten 16 Zeichen von SHA-256. Kontrolle unter Windows: `certutil -hashfile <Datei> SHA256`.
+
+| Datei | Bytes | Zeilen | SHA-256 (Anfang) |
+|---|---|---|---|
+| `.gitattributes` | 1732 | 43 | `bccd2eed852725ee` |
+| `.gitignore` | 433 | 38 | `93e76fe8991ff710` |
+| `Assets/_Project/Editor/AnimatorBuilder.cs` | 8217 | 175 | `6f504e7c54b3cc7e` |
+| `Assets/_Project/Editor/ContentImporter.cs` | 11189 | 235 | `ae5b4463c51629e2` |
+| `Assets/_Project/Editor/Installer/PMW.Installer.asmdef` | 382 | 16 | `5f32ffb2055749de` |
+| `Assets/_Project/Editor/Installer/PMWInstaller.cs` | 3908 | 88 | `717f6264bb05893b` |
+| `Assets/_Project/Editor/LocomotionClipSet.cs` | 1038 | 33 | `48f1216fc4e144a7` |
+| `Assets/_Project/Editor/PMW.EditorTools.asmdef` | 738 | 33 | `8febcd812212a9cf` |
+| `Assets/_Project/Editor/PMWEditorUtil.cs` | 4678 | 104 | `46bea0d78a620502` |
+| `Assets/_Project/Editor/PMWValidator.cs` | 8582 | 149 | `465b3436e5ece543` |
+| `Assets/_Project/Editor/QuickSetup.cs` | 4742 | 90 | `ef5503fbca7f08c8` |
+| `Assets/_Project/Editor/SetupWizard.cs` | 13184 | 214 | `1f91d532cd44af39` |
+| `Assets/_Project/Editor/SyntyScanner.cs` | 3037 | 66 | `d62e0b6d57df436a` |
+| `Assets/_Project/Editor/WorldTools.cs` | 10532 | 219 | `ab98724d44b25783` |
+| `Assets/_Project/Scripts/Actors/AIWanderDriver.cs` | 3336 | 103 | `442cc4423dc2017f` |
+| `Assets/_Project/Scripts/Actors/Actor.cs` | 6296 | 167 | `4ad892be1662c46b` |
+| `Assets/_Project/Scripts/Actors/ActorCatalog.cs` | 845 | 25 | `ee50f4527c5fafda` |
+| `Assets/_Project/Scripts/Actors/ActorFactory.cs` | 9101 | 191 | `47c0831136628710` |
+| `Assets/_Project/Scripts/Actors/CharacterAnimatorBridge.cs` | 3371 | 86 | `85cd6a1740802118` |
+| `Assets/_Project/Scripts/Actors/CharacterDefinition.cs` | 1392 | 34 | `eff46b35e24ccb21` |
+| `Assets/_Project/Scripts/Actors/CharacterMotor.cs` | 3747 | 104 | `3e025b29b649898d` |
+| `Assets/_Project/Scripts/Actors/PMW.Actors.asmdef` | 575 | 25 | `96c2e87accc54397` |
+| `Assets/_Project/Scripts/Actors/VehicleController.cs` | 7498 | 187 | `3453e4f2b97a6f75` |
+| `Assets/_Project/Scripts/Actors/VehicleDefinition.cs` | 1173 | 34 | `64984c4a17cd72fb` |
+| `Assets/_Project/Scripts/App/AppController.cs` | 29938 | 706 | `fd0fada3599a7edc` |
+| `Assets/_Project/Scripts/App/MenuOrbitCamera.cs` | 1257 | 39 | `b9fd960fa6586f8b` |
+| `Assets/_Project/Scripts/App/PMW.App.asmdef` | 710 | 31 | `377b083d8f836fb4` |
+| `Assets/_Project/Scripts/App/PMWSettings.cs` | 2401 | 60 | `df47db6c419dc6fc` |
+| `Assets/_Project/Scripts/App/Production.cs` | 4736 | 128 | `14f95dd570c0dafe` |
+| `Assets/_Project/Scripts/App/UI/PMWUI.Director.cs` | 21673 | 436 | `bb20162aac45217d` |
+| `Assets/_Project/Scripts/App/UI/PMWUI.Export.cs` | 4230 | 77 | `eff05d367551b2f3` |
+| `Assets/_Project/Scripts/App/UI/PMWUI.Timeline.cs` | 10238 | 217 | `5b435bd5c7122a95` |
+| `Assets/_Project/Scripts/App/UI/PMWUI.cs` | 15627 | 298 | `4de9f53ae1c6d169` |
+| `Assets/_Project/Scripts/Core/CameraRig.cs` | 4202 | 115 | `2bcdaf0169770ac4` |
+| `Assets/_Project/Scripts/Core/EventBus.cs` | 2399 | 63 | `2b7fdbcd23d4fe65` |
+| `Assets/_Project/Scripts/Core/Events.cs` | 2407 | 49 | `9a51bd635cd71123` |
+| `Assets/_Project/Scripts/Core/FileIO.cs` | 1819 | 58 | `4cadb639c2b481fd` |
+| `Assets/_Project/Scripts/Core/PMW.Core.asmdef` | 559 | 24 | `d9b9ad3164135af6` |
+| `Assets/_Project/Scripts/Core/PMWInput.cs` | 6520 | 128 | `ca3074589821a9bd` |
+| `Assets/_Project/Scripts/Core/PMWLog.cs` | 1170 | 34 | `9bdaf6e04c16d741` |
+| `Assets/_Project/Scripts/Core/Services.cs` | 1792 | 51 | `6d106dfa29442f48` |
+| `Assets/_Project/Scripts/Film/AutoDirector.cs` | 9240 | 212 | `595621ca1df8a9c0` |
+| `Assets/_Project/Scripts/Film/DirectorTools.cs` | 6132 | 136 | `034552fa0c3d1304` |
+| `Assets/_Project/Scripts/Film/FilmCamera.cs` | 8583 | 231 | `7c72263d732df6d0` |
+| `Assets/_Project/Scripts/Film/FlyCamera.cs` | 2593 | 73 | `d2d80e89f179f04e` |
+| `Assets/_Project/Scripts/Film/PMW.Film.asmdef` | 668 | 29 | `350688a3c24aebcd` |
+| `Assets/_Project/Scripts/Film/Sequence.cs` | 4572 | 134 | `7a11e5e4de9fc15a` |
+| `Assets/_Project/Scripts/Film/SequencePlayer.cs` | 8553 | 232 | `5e2c6c4a237bd611` |
+| `Assets/_Project/Scripts/Gameplay/ExtrasSpawner.cs` | 1300 | 34 | `de19a53c108813ca` |
+| `Assets/_Project/Scripts/Gameplay/Interactable.cs` | 990 | 32 | `26ec66a3d302fd84` |
+| `Assets/_Project/Scripts/Gameplay/MissionDefinition.cs` | 1789 | 51 | `8bda06e73b2d326d` |
+| `Assets/_Project/Scripts/Gameplay/MissionMarker.cs` | 2028 | 52 | `11f8fb6ad1129265` |
+| `Assets/_Project/Scripts/Gameplay/MissionService.cs` | 5691 | 131 | `f15af7c08dff6c23` |
+| `Assets/_Project/Scripts/Gameplay/PMW.Gameplay.asmdef` | 630 | 27 | `72fdf0a5b41083f6` |
+| `Assets/_Project/Scripts/Gameplay/PlayerController.cs` | 5529 | 133 | `0fde0c6fd460ac12` |
+| `Assets/_Project/Scripts/Gameplay/PlayerDrivers.cs` | 2718 | 77 | `fa27a2cb16cae936` |
+| `Assets/_Project/Scripts/Gameplay/ThirdPersonCamera.cs` | 3369 | 88 | `f7cdc99f5895a6aa` |
+| `Assets/_Project/Scripts/Media/AudioLibrary.cs` | 1358 | 41 | `825247ed3db1cebe` |
+| `Assets/_Project/Scripts/Media/AudioMixdown.cs` | 4336 | 100 | `e5826161d0ab0259` |
+| `Assets/_Project/Scripts/Media/AudioService.cs` | 2435 | 71 | `34322617846ad27b` |
+| `Assets/_Project/Scripts/Media/CaptureService.cs` | 11159 | 268 | `85663fd1eb6a29db` |
+| `Assets/_Project/Scripts/Media/PMW.Media.asmdef` | 552 | 24 | `d07634d9f926d790` |
+| `Assets/_Project/Scripts/Recording/ActorPoser.cs` | 3246 | 79 | `99c6acc87d91aa73` |
+| `Assets/_Project/Scripts/Recording/PMW.Recording.asmdef` | 582 | 25 | `f79c419a6f85f7ff` |
+| `Assets/_Project/Scripts/Recording/Take.cs` | 3750 | 119 | `27cc73aaddcdc794` |
+| `Assets/_Project/Scripts/Recording/TakeLibrary.cs` | 3251 | 94 | `aa56a95587369120` |
+| `Assets/_Project/Scripts/Recording/TakeRecorder.cs` | 4729 | 126 | `bc40e0059474407b` |
+| `Assets/_Project/Scripts/Recording/TakeSerializer.cs` | 4893 | 133 | `cdd452e374684afa` |
+| `Assets/_Project/Scripts/World/EnvironmentController.cs` | 4178 | 112 | `7a56e5ada32385c6` |
+| `Assets/_Project/Scripts/World/EnvironmentSettings.cs` | 1820 | 47 | `97d7209c421499f4` |
+| `Assets/_Project/Scripts/World/NavArea.cs` | 2797 | 77 | `eba7947966441c25` |
+| `Assets/_Project/Scripts/World/PMW.World.asmdef` | 552 | 24 | `63830cbbcdf11e7d` |
+| `Assets/_Project/Scripts/World/PlacedProp.cs` | 585 | 24 | `41203a33247af549` |
+| `Assets/_Project/Scripts/World/PropCatalog.cs` | 544 | 20 | `e2ded59d4247f315` |
+| `Assets/_Project/Scripts/World/PropDefinition.cs` | 763 | 21 | `79b30916438d21d1` |
+| `Assets/_Project/Scripts/World/PropService.cs` | 4187 | 110 | `4cb14593cb5e4270` |
+| `Assets/_Project/Scripts/World/SpawnPoint.cs` | 734 | 19 | `4e29d46aa5c6e927` |
+| `Assets/_Project/Scripts/World/WorldRoot.cs` | 2897 | 80 | `15201b0735ce0c5d` |
+| `Assets/_Project/Tests/EditMode/CoreTests.cs` | 1869 | 56 | `4b4da3c99867170b` |
+| `Assets/_Project/Tests/EditMode/FilmTests.cs` | 4364 | 120 | `57417b046d0b1e84` |
+| `Assets/_Project/Tests/EditMode/MediaAndGameTests.cs` | 4825 | 108 | `b5746d419f69039e` |
+| `Assets/_Project/Tests/EditMode/PMW.Tests.EditMode.asmdef` | 1044 | 44 | `d2da1c1fc95acdf4` |
+| `Assets/_Project/Tests/EditMode/RecordingTests.cs` | 3208 | 83 | `2a7f0b6ae264364d` |
+| `Assets/_Project/Tests/PlayMode/IntegrationTests.cs` | 3975 | 105 | `81cf45e16c1e593c` |
+| `Assets/_Project/Tests/PlayMode/PMW.Tests.PlayMode.asmdef` | 988 | 41 | `7744edcc18e97773` |
+| `README.md` | 3418 | 63 | `e004a149aa1bd099` |
+| `Tools/Unity6Check/LogicTestRunner/.gitignore` | 19 | 3 | `985256e5a1cd38ad` |
+| `Tools/Unity6Check/LogicTestRunner/Program.cs` | 1738 | 19 | `6c68c44637c2ba32` |
+| `Tools/Unity6Check/README.md` | 1855 | 37 | `30dfd9315c4d46d1` |
+| `Tools/Unity6Check/run_logic_tests.py` | 1732 | 25 | `7197c77e7011db9a` |
+| `Tools/Unity6Check/split_types.py` | 4356 | 105 | `d0bfaf2debe94af6` |
+| `Tools/Unity6Check/unity6check.py` | 16932 | 311 | `bc21eecfffe7529c` |
+| `Tools/make_filelist.py` | 1470 | 21 | `adaec020bfe88dce` |
+| `docs/1_INSTALLATION.md` | 9145 | 187 | `7c3cda4d5474c998` |
+| `docs/2_MODULE.md` | 8120 | 160 | `5e208adbe3ca0deb` |
+| `docs/3_PRUEFSCHRITTE.md` | 3445 | 49 | `6b63c3280e04d35d` |
+| `docs/4_EXPORT.md` | 1769 | 34 | `2793d67bf9920205` |
+| `docs/5_PLAN_14_TAGE.md` | 2242 | 36 | `30fa66432aa1d994` |
+| `docs/6_BENOETIGT.md` | 916 | 17 | `675ad1f95c2c2144` |
+| `docs/7_FUNKTIONSSTATUS.md` | 7075 | 117 | `572f573f61dec003` |
+| `docs/8_UNITY6_KOMPATIBILITAET.md` | 6068 | 102 | `2ea27f37525ba2c6` |
+| `u66.log` | 57 | 1 | `adb927393c6a899d` |

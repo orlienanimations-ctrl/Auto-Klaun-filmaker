@@ -11,11 +11,13 @@
 
 Alle Tests müssen grün sein. Bei Rot die komplette Meldung des fehlgeschlagenen Tests kopieren und mir schicken.
 
-> **Was bereits geprüft ist:** Der gesamte Code (12 Assemblies inkl. Editor-Tools und Tests) wurde **statisch
-> kompiliert**, und zwar gegen Unity-2021.3-Referenzbibliotheken und eine Nachbildung der Input-System-Schnittstelle.
-> Die Abhängigkeitsregeln der Assemblies werden dabei ebenfalls geprüft.
-> **Nicht geprüft:** Unity-6-spezifische Code-Zweige und echte Laufzeit. Außerhalb von Unity liefen nur 4 der
-> 25 Tests, die übrigen brauchen die Unity-Laufzeit. In Unity wurde nichts ausgeführt, das passiert erst bei dir.
+> **Was bereits geprüft ist** (Details: [8_UNITY6_KOMPATIBILITAET.md](8_UNITY6_KOMPATIBILITAET.md)):
+> - **Kompilierung:** Alle 12 Assemblies kompilieren gegen die **echten** Assemblies von Unity 6000.0.86f1,
+>   6000.3.29f1, 6000.4.11f1 und 6000.6.11f1 sowie gegen den **Original-Quellcode** des Input Systems
+>   (1.19.0 / 1.20.0 / 1.20.1). Geprüft wurden Editor- und Player-Durchlauf, mit 0 Fehlern und 0 Warnungen.
+> - **Ausgeführte Tests:** 19 der 25 EditMode-Tests liefen außerhalb von Unity erfolgreich.
+> - **Nicht geprüft:** 6 EditMode-Tests (brauchen die native Unity-Laufzeit), beide PlayMode-Tests und das gesamte
+>   Verhalten im laufenden Unity. In Unity wurde nichts ausgeführt, das passiert erst bei dir.
 
 ## B. Manuelle Abnahme (≈ 20 Minuten)
 

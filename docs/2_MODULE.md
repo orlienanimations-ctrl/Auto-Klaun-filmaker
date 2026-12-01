@@ -37,6 +37,9 @@ nie neu geladen.
 **Einstellen:** Mausempfindlichkeit und Invert-Y gibt es im Spiel unter *Einstellungen*.
 
 ## PMW.World · `Scripts/World/`
+Dateien: `WorldRoot.cs`, `SpawnPoint.cs`, `NavArea.cs`, `EnvironmentController.cs`, `EnvironmentSettings.cs`,
+`PropDefinition.cs`, `PropCatalog.cs`, `PlacedProp.cs`, `PropService.cs`.
+
 | Komponente | Wo | Zuweisen |
 |---|---|---|
 | `WorldRoot` | `[PMW_World]` in der Map-Szene (vom Wizard angelegt) | optional *Menu Orbit Center* (Hintergrund des Hauptmenüs), *Kill Height* (Standard −200) |
@@ -50,7 +53,7 @@ nie neu geladen.
 | Datei | Inhalt |
 |---|---|
 | `Actor.cs` | Actor, Registry, Driver-Schnittstelle, Idle/Frozen/Playback-Driver |
-| `Definitions.cs` | `CharacterDefinition`, `VehicleDefinition`, `ActorCatalog` |
+| `CharacterDefinition.cs`, `VehicleDefinition.cs`, `ActorCatalog.cs` | Definitionen (ScriptableObjects) und Katalog |
 | `ActorFactory.cs` | Baut Figuren und Fahrzeuge zur Laufzeit komplett zusammen, **du musst keine Prefabs bauen** |
 | `CharacterMotor.cs`, `CharacterAnimatorBridge.cs` | Bewegung und Animator-Parameter |
 | `AIWanderDriver.cs` | Statisten (NavMesh-Pfade ohne NavMeshAgent) |
@@ -82,6 +85,9 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 **Zuweisen:** nichts.
 
 ## PMW.Gameplay · `Scripts/Gameplay/`
+Dateien: `PlayerController.cs`, `PlayerDrivers.cs`, `ThirdPersonCamera.cs`, `Interactable.cs`, `MissionDefinition.cs`,
+`MissionMarker.cs`, `MissionService.cs`, `ExtrasSpawner.cs`.
+
 | Komponente | Zuweisen / Einstellen |
 |---|---|
 | `PlayerController`, `ThirdPersonCamera` | automatisch erzeugt |
@@ -108,7 +114,8 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 | `Sequence.cs` | Schnittdaten: Take-Clips, Shots (Schnitt/Blende, Fahrt), Audio-Cues |
 | `SequencePlayer.cs` | Spielt alles ab, für Vorschau, Ebenen-Aufnahme und Export gleich |
 | `AutoDirector.cs` | Automatische Regie (Totale / Halbnah / Nah, Dialog → Nahaufnahme des Sprechers) |
-| `DirectorTools.cs` | Flugkamera, Auswahl, Verschieben, Drehen |
+| `FlyCamera.cs` | Flugkamera der Regie |
+| `DirectorTools.cs` | Auswahl, Verschieben, Drehen, Löschen |
 
 **Zuweisen:** nichts, das läuft komplett zur Laufzeit.
 
@@ -116,6 +123,7 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 | Datei | Zuweisen / Einstellen |
 |---|---|
 | `AudioLibrary.cs` | Einträge vom Wizard; *Category*, *Volume*; *Subtitle* ist optional |
+| `AudioService.cs` | Musik, Einzelsounds, Cue-Vorschau |
 | `AudioMixdown.cs` | Offline-Tonmischung für den Export |
 | `CaptureService.cs` | Export Frame für Frame + ffmpeg. *PMWSettings → Ffmpeg Path* ist optional |
 
@@ -123,6 +131,7 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 | Datei | Inhalt |
 |---|---|
 | `AppController.cs` | Startet automatisch, Modus-Zustandsmaschine, Aufnahme-/Export-Ablauf |
+| `MenuOrbitCamera.cs` | Kamerafahrt über die Map im Hauptmenü |
 | `Production.cs` | Produktionsdatei: Spiel- und Filmstand in **einer** `production.json` + `takes/*.take` |
 | `PMWSettings.cs` | zentrale Konfiguration (Resources) |
 | `UI/PMWUI*.cs` | gesamte Oberfläche (IMGUI): keine Canvas, keine Prefabs, keine Fonts nötig |
@@ -140,8 +149,12 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 ## PMW.EditorTools · `Editor/`
 | Menü | Funktion |
 |---|---|
-| PMW → Setup Wizard | alles in einem Fenster |
+| PMW → Komplett-Einrichtung (1 Klick) | Synty-Erkennung, Import, Animator, Szene, Collider, NavMesh, Prüfung |
+| PMW → Setup Wizard | alles in einem Fenster, Schritt für Schritt |
 | PMW → World → … | Szene vorbereiten, Collider, Spawn, Marker, Nav Areas, Looks, Build Settings |
 | PMW → Content → … | Charaktere, Fahrzeuge, Requisiten, Audio aus der Projekt-Auswahl (Ordner oder Assets) |
 | PMW → Projekt prüfen | Validator mit Ausgabe in der Konsole |
 | PMW → Installer → … | Input System und Input Handling |
+
+> **Regel:** Jede `MonoBehaviour`-/`ScriptableObject`-Klasse liegt in einer gleichnamigen Datei (Unity-Pflicht,
+> geprüft durch `Tools/Unity6Check/unity6check.py`). Dateien nicht umbenennen.

@@ -11,11 +11,21 @@ namespace PMW.EditorTools
     /// <summary>Prepares an existing map scene (e.g. the San Andreas map) for PMW without modifying the map itself.</summary>
     public static class WorldTools
     {
+        /// <summary>
+        /// The point the Scene View looks at: first the surface hit by the view's centre ray, otherwise the ground
+        /// below the Scene View pivot, otherwise the pivot itself (map without colliders yet).
+        /// </summary>
         public static Vector3 SceneViewGroundPoint()
         {
             var sv = SceneView.lastActiveSceneView;
+            if (sv != null && sv.camera != null)
+            {
+                var t = sv.camera.transform;
+                if (Physics.Raycast(t.position, t.forward, out var viewHit, 5000f, ~0, QueryTriggerInteraction.Ignore)) return viewHit.point;
+            }
             Vector3 p = sv != null ? sv.pivot : Vector3.zero;
-            if (Physics.Raycast(p + Vector3.up * 200f, Vector3.down, out var hit, 2000f, ~0, QueryTriggerInteraction.Ignore)) return hit.point;
+            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 2000f, ~0, QueryTriggerInteraction.Ignore)) return hit.point;
+            if (Physics.Raycast(p + Vector3.up * 200f, Vector3.down, out hit, 2000f, ~0, QueryTriggerInteraction.Ignore)) return hit.point;
             return p;
         }
 
@@ -113,7 +123,7 @@ namespace PMW.EditorTools
                 var data = area.Build();
                 if (data == null) { Debug.LogError("[PMW] NavMesh-Bake fehlgeschlagen (keine Geometrie im Bereich?)."); return; }
                 PMWEditorUtil.EnsureFolder(PMWPaths.NavMesh);
-                string path = $"{PMWPaths.NavMesh}/{SceneManager.GetActiveScene().name}_{area.name}_{area.GetInstanceID()}.asset";
+                string path = $"{PMWPaths.NavMesh}/{SceneManager.GetActiveScene().name}_{PMW.Core.PMWId.Sanitize(area.name)}_{PMW.Core.PMWId.New()}.asset";
                 if (area.Data != null && AssetDatabase.Contains(area.Data)) path = AssetDatabase.GetAssetPath(area.Data);
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(data, path);

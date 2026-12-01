@@ -55,19 +55,23 @@ namespace PMW.World
 
         public Vector3 MenuCenter => MenuOrbitCenter != null ? MenuOrbitCenter.position : PlayerSpawnPose.position;
 
+        /// <summary>All active objects of a type. Uses the non-deprecated API of the running Unity version.</summary>
         public static List<T> FindAll<T>() where T : Object
         {
-#if UNITY_2023_1_OR_NEWER
+#if UNITY_6000_4_OR_NEWER
+            return new List<T>(Object.FindObjectsByType<T>());
+#elif UNITY_2023_1_OR_NEWER
             return new List<T>(Object.FindObjectsByType<T>(FindObjectsSortMode.None));
 #else
             return new List<T>(Object.FindObjectsOfType<T>());
 #endif
         }
 
+        /// <summary>Any active object of a type (PMW only uses this for singletons such as WorldRoot/AppController).</summary>
         public static T FindFirst<T>() where T : Object
         {
 #if UNITY_2023_1_OR_NEWER
-            return Object.FindFirstObjectByType<T>();
+            return Object.FindAnyObjectByType<T>();
 #else
             return Object.FindObjectOfType<T>();
 #endif

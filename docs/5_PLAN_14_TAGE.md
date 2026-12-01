@@ -22,8 +22,8 @@ nicht Programmierzeit. Was du an einem Tag meldest, korrigiere ich am selben Tag
 | **5** | Statisten: Nav Areas auf der Map | Fixes KI/NavMesh | Statisten laufen |
 | **4** | Animationen prüfen, Clip Set korrigieren | Animator-Anpassungen | B3–B4 sauber |
 | **3** | Map vorbereiten: Collider, Spawn, Kamera | Fixes Map-Integration | B1–B2 |
-| **2** | Wizard 1–6 (Content-Import), Test Runner | Fixes Kompilierung/Import | Tests grün |
-| **1** | `Assets/_Project` kopieren, Installer, Konsole | Unity-6-Kompilierfehler sofort beheben | Konsole ohne Fehler |
+| **2** | Clip Set prüfen, Test Runner (Teil E) | Fixes Import/Tests | 25 + 2 Tests grün |
+| **1** | Installation Teil A–C ([1_INSTALLATION](1_INSTALLATION.md)), Komplett-Einrichtung, Konsole | Meldungen sofort beheben | Konsole ohne Fehler, Wizard Schritt 9 ohne Rot |
 
 **Puffer:** Tag 12–13 sind bewusst für Unvorhergesehenes reserviert.
 

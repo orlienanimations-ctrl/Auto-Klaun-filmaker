@@ -76,6 +76,13 @@ namespace PMW.EditorTools
                         r.Add(new Finding(Severity.Warning, "Locomotion hat weniger als 2 Clips (Idle/Walk/Run).", ac));
             }
 
+            // Locomotion clips must loop, otherwise characters freeze after one cycle.
+            var clipSet = AssetDatabase.LoadAssetAtPath<LocomotionClipSet>(PMWPaths.ClipSet);
+            if (clipSet != null)
+                foreach (var c in new[] { clipSet.Idle, clipSet.Walk, clipSet.Run, clipSet.Sit })
+                    if (c != null && !c.isLooping)
+                        r.Add(new Finding(Severity.Warning, $"Clip '{c.name}' ist nicht auf Loop gestellt (FBX auswählen → Animation → Loop Time).", c));
+
             // Vehicles / props / audio
             if (s.Actors != null)
                 foreach (var v in s.Actors.Vehicles)

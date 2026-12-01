@@ -30,6 +30,8 @@ namespace PMW.Actors
         [Tooltip("Included in take recordings.")]
         public bool Recordable = true;
 
+        static int s_FallbackIdCounter;
+
         public IActorDriver Driver { get; private set; }
         public bool Visible { get; private set; } = true;
         public Transform Model { get; internal set; }
@@ -44,7 +46,8 @@ namespace PMW.Actors
         {
             Motor = GetComponent<CharacterMotor>();
             Vehicle = GetComponent<VehicleController>();
-            if (string.IsNullOrEmpty(Id)) Id = "actor_" + GetInstanceID();
+            // GetInstanceID() is a compile error from Unity 6.6 on (replaced by EntityId) – use our own counter.
+            if (string.IsNullOrEmpty(Id)) Id = "actor_" + (++s_FallbackIdCounter);
         }
 
         void OnEnable() => ActorRegistry.Add(this);

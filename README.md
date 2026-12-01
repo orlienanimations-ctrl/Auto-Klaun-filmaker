@@ -19,6 +19,7 @@ Assets/_Project/
 │  └─ App/        Auto-Bootstrap, Modi, Produktion (Speichern/Laden), komplette UI
 ├─ Editor/        Setup Wizard, Welt-Werkzeuge, Content-Import, Animator-Generator, Validator, Installer
 └─ Tests/         EditMode (25) + PlayMode (2)
+Tools/Unity6Check/  Kompatibilitätsprüfung gegen echte Unity-6-Installationen (läuft außerhalb von Unity)
 ```
 
 Es gibt **eine** Paketabhängigkeit: das Input System, das in Unity-6-Vorlagen bereits enthalten ist.
@@ -27,19 +28,32 @@ Du musst keine Prefabs, Canvas, Input-Assets oder Boot-Szenen anlegen.
 ## Start
 
 1. `Assets/_Project/` in dein Unity-6-Projekt kopieren.
-2. **PMW → Setup Wizard** Schritt für Schritt ausführen.
-3. Map-Szene öffnen → Wizard Schritt 7 → **Play**.
+2. Map-Szene öffnen, Scene View auf den Startpunkt richten.
+3. **PMW → Komplett-Einrichtung (1 Klick)**.
+4. **Play**.
+
+Details: [docs/1_INSTALLATION.md](docs/1_INSTALLATION.md).
+
+## Unity-6-Status
+
+Kompiliert fehlerfrei und ohne Warnungen gegen **Unity 6000.0 LTS, 6000.3 LTS, 6000.4 und 6000.6**: echte
+Engine-Assemblies und der Original-Quellcode des Input Systems, jeweils als Editor- und als Player-Build.
+19 von 25 Logik-Tests wurden außerhalb von Unity ausgeführt. **In Unity selbst ist noch nichts getestet**, siehe
+[Funktionsstatus](docs/7_FUNKTIONSSTATUS.md).
 
 ## Anleitungen
 
 | | |
 |---|---|
-| [1 Integration](docs/1_INTEGRATION.md) | Installation in dein Projekt mit San-Andreas-Map + Synty |
+| [1 Installation](docs/1_INSTALLATION.md) | Schritt-für-Schritt in Unity 6 mit San-Andreas-Map + Synty |
 | [2 Module](docs/2_MODULE.md) | Pro Modul: Dateien, Zuweisungen, Einstellungen |
 | [3 Prüfschritte](docs/3_PRUEFSCHRITTE.md) | Test Runner + 16-Punkte-Abnahme |
 | [4 Export](docs/4_EXPORT.md) | MP4-Export mit ffmpeg |
 | [5 Plan 14 Tage](docs/5_PLAN_14_TAGE.md) | Rückwärtsplan zum integrierten Ergebnis |
 | [6 Benötigt](docs/6_BENOETIGT.md) | Offene Infos |
+| [7 Funktionsstatus](docs/7_FUNKTIONSSTATUS.md) | Alle Funktionen: kompiliert / ausgeführt / in Unity getestet |
+| [8 Unity-6-Kompatibilität](docs/8_UNITY6_KOMPATIBILITAET.md) | Prüfbericht 6.0 / 6.3 / 6.4 / 6.6 + echtes Input System |
+| [DATEILISTE](docs/DATEILISTE.md) | Alle Dateien mit Prüfsummen |
 
 ## Steuerung (Kurzfassung)
 

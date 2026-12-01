@@ -5,50 +5,6 @@ using UnityEngine;
 
 namespace PMW.World
 {
-    /// <summary>A placeable set piece (one Synty prefab). Create in bulk: PMW > Content > Create Prop Definitions from Selection.</summary>
-    [CreateAssetMenu(menuName = "PMW/Prop Definition", fileName = "PropDefinition_New")]
-    public sealed class PropDefinition : ScriptableObject
-    {
-        public string Id;
-        public string DisplayName;
-        public string Category = "Allgemein";
-        public GameObject Prefab;
-        [Tooltip("Optional unlock id granted by a mission. Empty = always available.")]
-        public string RequiredUnlock;
-
-        public string Label => string.IsNullOrEmpty(DisplayName) ? name : DisplayName;
-    }
-
-    [CreateAssetMenu(menuName = "PMW/Prop Catalog", fileName = "PropCatalog")]
-    public sealed class PropCatalog : ScriptableObject
-    {
-        public List<PropDefinition> Props = new List<PropDefinition>();
-
-        public PropDefinition Find(string id)
-        {
-            for (int i = 0; i < Props.Count; i++)
-                if (Props[i] != null && Props[i].Id == id) return Props[i];
-            return null;
-        }
-    }
-
-    [Serializable]
-    public struct PlacedPropData
-    {
-        public string InstanceId;
-        public string DefinitionId;
-        public Vector3 Position;
-        public Quaternion Rotation;
-        public Vector3 Scale;
-    }
-
-    /// <summary>Marks a prop instance placed by the Director (so it is saved with the production).</summary>
-    public sealed class PlacedProp : MonoBehaviour
-    {
-        public string InstanceId;
-        public string DefinitionId;
-    }
-
     /// <summary>Spawns, removes, saves and restores placed props.</summary>
     public sealed class PropService
     {

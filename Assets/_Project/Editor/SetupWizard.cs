@@ -17,6 +17,7 @@ namespace PMW.EditorTools
         Vector2 _scroll;
         List<Finding> _findings;
         LocomotionClipSet _clips;
+        string _scanSummary;
 
         [MenuItem("PMW/Setup Wizard", priority = -100)]
         public static void Open() => GetWindow<SetupWizard>("PMW Setup").minSize = new Vector2(520, 600);
@@ -37,6 +38,15 @@ namespace PMW.EditorTools
             EditorGUILayout.HelpBox("Schritte von oben nach unten ausführen. Jeder Schritt kann gefahrlos wiederholt werden.", MessageType.None);
 
             var settings = PMWEditorUtil.Settings(false);
+
+            // 0 ------------------------------------------------------------------------------
+            Step("Schnellstart", settings != null && settings.Actors != null && settings.Actors.Characters.Count > 0 && WorldRoot.FindFirst<WorldRoot>() != null);
+            EditorGUILayout.HelpBox("Map-Szene öffnen, Scene View an die Startstelle bewegen, dann klicken. Erkennt alle Synty-POLYGON-Pakete " +
+                                    "automatisch und führt die Schritte 1–7 + 9 aus. Danach unten die Ergebnisse prüfen.", MessageType.Info);
+            if (GUILayout.Button("Komplett-Einrichtung (1 Klick)", GUILayout.Height(32))) QuickSetup.Run();
+            if (GUILayout.Button("Nur Synty-Pakete erkennen (Vorschau)"))
+                _scanSummary = SyntyScanner.Scan().Summary;
+            if (!string.IsNullOrEmpty(_scanSummary)) EditorGUILayout.LabelField(_scanSummary, EditorStyles.wordWrappedLabel);
 
             // 1 ------------------------------------------------------------------------------
             Step("1. Grundeinrichtung", settings != null && PlayerSettings.colorSpace == ColorSpace.Linear);
