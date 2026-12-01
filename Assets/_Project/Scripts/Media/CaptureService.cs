@@ -210,6 +210,10 @@ namespace PMW.Media
             string exe = Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor ? "ffmpeg.exe" : "ffmpeg";
             string local = Path.Combine(Application.streamingAssetsPath, "ffmpeg", exe);
             if (File.Exists(local)) return local;
+            // macOS: apps started from the Dock/Hub do not see the shell PATH – check the Homebrew locations.
+            if (Application.platform == RuntimePlatform.OSXEditor || Application.platform == RuntimePlatform.OSXPlayer)
+                foreach (var p in new[] { "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg" })
+                    if (File.Exists(p)) return p;
             var pathVar = Environment.GetEnvironmentVariable("PATH") ?? "";
             foreach (var dir in pathVar.Split(Path.PathSeparator))
             {

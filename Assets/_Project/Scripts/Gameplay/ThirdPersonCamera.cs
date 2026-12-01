@@ -56,7 +56,7 @@ namespace PMW.Gameplay
             pose = default;
             if (Target == null) return false;
 
-            Vector2 look = PMWInput.LookDelta(dt);
+            Vector2 look = PlayerCharacterDriver.Suspended ? Vector2.zero : PMWInput.LookDelta(dt); // no camera turn while a menu is open
             _yaw += look.x;
             _pitch = Mathf.Clamp(_pitch - look.y, -30f, 70f);
             if (!PMWInput.PointerOverUI)

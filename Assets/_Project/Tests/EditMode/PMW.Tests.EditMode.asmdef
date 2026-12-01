@@ -7,6 +7,7 @@
         "PMW.Core",
         "PMW.World",
         "PMW.Actors",
+        "PMW.Life",
         "PMW.Recording",
         "PMW.Media",
         "PMW.Gameplay",

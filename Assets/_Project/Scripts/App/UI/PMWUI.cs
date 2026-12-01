@@ -39,7 +39,11 @@ namespace PMW.App
 
         void Update()
         {
-            if (_app.Mode == AppMode.Play && PMWInput.Pressed(PMWInput.Pause))
+            if (PMWRebinder.IsBusy) return;
+            if (PMWInput.Pressed(PMWInput.Help) && _app.Mode != AppMode.MainMenu) _helpOpen = !_helpOpen;
+            if (_app.Mode == AppMode.Play && PMWInput.Pressed(PMWInput.NeedsPanel)) _needsExpanded = !_needsExpanded;
+            bool menuUsedEscape = _app.Player.MenuOpen || _app.Player.MenuClosedFrame == Time.frameCount;
+            if (_app.Mode == AppMode.Play && PMWInput.Pressed(PMWInput.Pause) && !menuUsedEscape)
             {
                 _pauseOpen = !_pauseOpen;
                 PMWInput.SetCursorLocked(!_pauseOpen);
@@ -70,7 +74,7 @@ namespace PMW.App
 
             if (Event.current.type == EventType.Repaint)
             {
-                PMWInput.KeyboardBlockedByUI = GUIUtility.keyboardControl != 0;
+                PMWInput.KeyboardBlockedByUI = GUIUtility.keyboardControl != 0 || PMWRebinder.IsBusy;
                 var mp = Event.current.mousePosition;
                 bool over = false;
                 foreach (var r in _panels) if (r.Contains(mp)) { over = true; break; }
@@ -161,12 +165,15 @@ namespace PMW.App
                     (blink ? "o " : "  ") + (_app.LayeredRecording ? "EBENE " : "REC ") + FormatTime(_app.Recorder.Elapsed), Theme.Rec);
             }
 
-            if (!string.IsNullOrEmpty(_app.Player.Prompt))
-                GUI.Label(new Rect(W / 2 - 200, H - 160, 400, 40), _app.Player.Prompt, Theme.Prompt);
+            DrawNeedsHud();
+            if (_app.Player.MenuOpen) DrawInteractionMenu();
+            else if (!string.IsNullOrEmpty(_app.Player.Prompt))
+                GUI.Label(new Rect(W / 2 - 260, H - 160, 520, 40), _app.Player.Prompt, Theme.Prompt);
 
             GUI.Label(new Rect(20, H - 40, W - 40, 30),
-                "[R] Aufnahme   [Tab] Regiemodus   [F] Benutzen/Einsteigen   [1-4] Emotes   [Esc] Menü   [F1] Hilfe", Theme.Small);
-            if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame) _helpOpen = !_helpOpen;
+                $"[{K(PMWInput.Interact)}] Interagieren   [{K(PMWInput.SwitchNext)}/{K(PMWInput.SwitchPrev)}] Figur wechseln   [{K(PMWInput.Record)}] Aufnahme   " +
+                $"[{K(PMWInput.ToggleDirector)}] Regie   [{K(PMWInput.NeedsPanel)}] Bedürfnisse   [{K(PMWInput.Pause)}] Menü   [{K(PMWInput.Help)}] Hilfe", Theme.Small);
+
         }
 
         void DrawPauseMenu()
@@ -189,42 +196,77 @@ namespace PMW.App
 
         // ---- Settings / help / toasts -------------------------------------------------------
 
+        int _settingsTab;
+
         void DrawSettings()
         {
-            var r = Panel(new Rect(W / 2 - 220, 140, 440, 330), "Einstellungen");
-            float y = r.y + 56;
-            GUI.Label(new Rect(r.x + 16, y, 200, 26), $"Maus-Empfindlichkeit: {PMWInput.MouseSensitivity:0.00}");
-            PMWInput.MouseSensitivity = GUI.HorizontalSlider(new Rect(r.x + 230, y + 8, 190, 20), PMWInput.MouseSensitivity, 0.02f, 0.5f);
-            y += 40;
-            PMWInput.InvertY = GUI.Toggle(new Rect(r.x + 16, y, 300, 26), PMWInput.InvertY, " Y-Achse invertieren");
-            y += 40;
-            GUI.Label(new Rect(r.x + 16, y, 400, 26), "Grafikqualität: " + QualitySettings.names[QualitySettings.GetQualityLevel()]);
+            var r = Panel(new Rect(W / 2 - 380, 70, 760, H - 140), "Einstellungen");
+            if (GUI.Button(new Rect(r.x + 200, r.y + 8, 140, 28), "Allgemein", _settingsTab == 0 ? Theme.TabOn : Theme.Tab)) _settingsTab = 0;
+            if (GUI.Button(new Rect(r.x + 344, r.y + 8, 160, 28), "Tastenbelegung", _settingsTab == 1 ? Theme.TabOn : Theme.Tab)) _settingsTab = 1;
+            var body = new Rect(r.x + 16, r.y + 48, r.width - 32, r.height - 104);
+            if (_settingsTab == 0) DrawGeneralSettings(body);
+            else DrawControlsSettings(body);
+            if (GUI.Button(new Rect(r.xMax - 136, r.yMax - 46, 120, 34), "Schließen") && !PMWRebinder.IsBusy)
+            {
+                PMWInput.SaveSettings();
+                _settingsOpen = false;
+            }
+        }
+
+        void DrawGeneralSettings(Rect r)
+        {
+            float y = r.y;
+            GUI.Label(new Rect(r.x, y, 240, 26), $"Maus-Empfindlichkeit: {PMWInput.MouseSensitivity:0.00}");
+            PMWInput.MouseSensitivity = GUI.HorizontalSlider(new Rect(r.x + 250, y + 8, 220, 20), PMWInput.MouseSensitivity, 0.02f, 0.5f);
+            y += 36;
+            GUI.Label(new Rect(r.x, y, 240, 26), $"Gamepad-Empfindlichkeit: {PMWInput.StickSensitivity:0}");
+            PMWInput.StickSensitivity = GUI.HorizontalSlider(new Rect(r.x + 250, y + 8, 220, 20), PMWInput.StickSensitivity, 40f, 400f);
+            y += 36;
+            PMWInput.InvertY = GUI.Toggle(new Rect(r.x, y, 300, 26), PMWInput.InvertY, " Y-Achse invertieren");
+            y += 44;
+            GUI.Label(new Rect(r.x, y, 400, 26), "Grafikqualität: " + QualitySettings.names[QualitySettings.GetQualityLevel()]);
             y += 30;
-            float x = r.x + 16;
+            float x = r.x;
             for (int i = 0; i < QualitySettings.names.Length; i++)
             {
-                if (GUI.Button(new Rect(x, y, 98, 30), QualitySettings.names[i])) QualitySettings.SetQualityLevel(i, true);
-                x += 102;
-                if (x > r.xMax - 100) { x = r.x + 16; y += 34; }
+                if (GUI.Button(new Rect(x, y, 110, 30), QualitySettings.names[i])) QualitySettings.SetQualityLevel(i, true);
+                x += 114;
+                if (x > r.xMax - 110) { x = r.x; y += 34; }
             }
-            if (GUI.Button(new Rect(r.x + r.width - 136, r.yMax - 48, 120, 34), "Schließen")) _settingsOpen = false;
+            y += 44;
+            GUI.Label(new Rect(r.x, y, r.width, 40), "Einstellungen werden beim Schließen gespeichert (" + System.IO.Path.Combine(Application.persistentDataPath, "pmw_input.json") + ").", Theme.Small);
         }
 
         void DrawHelp()
         {
-            var r = Panel(new Rect(W / 2 - 330, 100, 660, 560), "Steuerung");
-            GUI.Label(new Rect(r.x + 18, r.y + 50, r.width - 36, r.height - 100),
+            var r = Panel(new Rect(W / 2 - 360, 90, 720, 600), "Steuerung (aktuelle Belegung)");
+            GUI.Label(new Rect(r.x + 18, r.y + 48, r.width - 36, r.height - 100),
                 "SPIELMODUS\n" +
-                "WASD/Stick laufen · Maus schauen · Shift rennen · Leertaste springen/bremsen\n" +
-                "F benutzen/einsteigen · 1–4 Emotes · R Aufnahme starten/stoppen · Tab Regiemodus\n\n" +
+                $"{K(PMWInput.Move)} laufen · Maus schauen · {K(PMWInput.Sprint)} rennen · {K(PMWInput.Jump)} springen/bremsen\n" +
+                $"{K(PMWInput.Interact)} Interaktionsmenü (auf Objekt/Figur/Fahrzeug schauen) · Ziffern 1–9 wählen eine Aktion\n" +
+                $"{K(PMWInput.SwitchNext)}/{K(PMWInput.SwitchPrev)} Figur wechseln · {K(PMWInput.NeedsPanel)} Bedürfnisse · {K(PMWInput.Record)} Aufnahme · {K(PMWInput.ToggleDirector)} Regiemodus\n\n" +
                 "REGIEMODUS\n" +
-                "Rechte Maustaste + Maus schauen · WASD fliegen · Q/E runter/hoch · Shift schnell · Mausrad Tempo\n" +
-                "Linksklick auswählen · G greifen/absetzen · R halten + Maus drehen · Bild↑/Bild↓ Höhe · Entf löschen · F fokussieren\n" +
-                "Leertaste Play/Pause · K Schnitt mit ausgewählter Kamera am Cursor · Pos1 an den Anfang · Strg+S speichern\n\n" +
-                "ABLAUF\n" +
-                "1. Spielen und mit R aufnehmen  2. Tab → Regie: Kameras setzen oder Auto-Regie\n" +
-                "3. Weitere Figuren als Ebene aufnehmen  4. Export → MP4");
+                $"Rechte Maustaste + Maus schauen · {K(PMWInput.FlyMove)} fliegen · {K(PMWInput.FlyDown)}/{K(PMWInput.FlyUp)} runter/hoch · {K(PMWInput.FlyFast)} schnell\n" +
+                $"Linksklick auswählen · {K(PMWInput.Grab)} greifen · {K(PMWInput.RotateHold)} + Maus drehen · {K(PMWInput.HeightUp)}/{K(PMWInput.HeightDown)} Höhe · {K(PMWInput.DeleteSelection)} löschen · {K(PMWInput.Focus)} fokussieren\n" +
+                $"{K(PMWInput.PlayPause)} Play/Pause · {K(PMWInput.Cut)} Schnitt am Cursor · {K(PMWInput.ToStart)} Anfang · {K(PMWInput.Save)} speichern\n\n" +
+                "Alle Tasten lassen sich unter Menü → Einstellungen → Tastenbelegung ändern.");
             if (GUI.Button(new Rect(r.xMax - 136, r.yMax - 48, 120, 34), "Schließen")) _helpOpen = false;
+        }
+
+        /// <summary>Display string of the first keyboard binding (composite: all parts).</summary>
+        static string K(UnityEngine.InputSystem.InputAction a)
+        {
+            if (a == null) return "?";
+            var idx = PMWInput.KeyboardBindingIndices(a);
+            if (idx.Count == 0) return "–";
+            var b = a.bindings[idx[0]];
+            if (b.isPartOfComposite && !(PMWInput.BindingLabel(a, idx[0]).Contains("+")))
+            {
+                var parts = new List<string>();
+                for (int i = 0; i < idx.Count && i < 4; i++) parts.Add(UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(a, idx[i]));
+                return string.Join("", parts);
+            }
+            return PMWInput.BindingLabel(a, idx[0]);
         }
 
         void DrawToasts()

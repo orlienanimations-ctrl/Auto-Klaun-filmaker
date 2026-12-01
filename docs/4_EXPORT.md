@@ -5,6 +5,12 @@ Ein 60-s-Film ergibt immer exakt 1800 Bilder bei 30 fps. Das funktioniert im Edi
 
 ## MP4 mit Ton: ffmpeg einrichten
 
+**macOS (Apple Silicon):** `brew install ffmpeg`. PMW findet `/opt/homebrew/bin/ffmpeg` automatisch, auch wenn
+Unity aus dem Dock gestartet wurde. Für einen eigenständigen Build kann `ffmpeg` (ohne Endung) zusätzlich nach
+`Assets/StreamingAssets/ffmpeg/` gelegt werden.
+
+**Windows:**
+
 ffmpeg wird nicht mitgeliefert, damit es keine Lizenzfragen im Repository gibt.
 
 1. ffmpeg für Windows herunterladen, z. B. einen „release essentials“-Build. Darin liegt `bin/ffmpeg.exe`.

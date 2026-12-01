@@ -5,7 +5,6 @@ using PMW.Film;
 using PMW.Media;
 using PMW.World;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace PMW.App
 {
@@ -46,11 +45,10 @@ namespace PMW.App
         void HandleDirectorShortcuts()
         {
             if (PMWInput.KeyboardBlockedByUI) return;
-            if (PMWInput.KeyPressed(Key.Space)) _app.Sequence.TogglePlay();
-            if (PMWInput.KeyPressed(Key.Home)) _app.Sequence.Seek(0f);
-            if (PMWInput.KeyPressed(Key.K)) CutAtCursor();
-            if (PMWInput.Ctrl && PMWInput.KeyPressed(Key.S)) _app.SaveProduction();
-            if (PMWInput.KeyPressed(Key.F1)) _helpOpen = !_helpOpen;
+            if (PMWInput.Pressed(PMWInput.PlayPause)) _app.Sequence.TogglePlay();
+            if (PMWInput.Pressed(PMWInput.ToStart)) _app.Sequence.Seek(0f);
+            if (PMWInput.Pressed(PMWInput.Cut)) CutAtCursor();
+            if (PMWInput.Pressed(PMWInput.Save)) _app.SaveProduction();
         }
 
         void CutAtCursor()
@@ -323,13 +321,13 @@ namespace PMW.App
         {
             GUILayout.Label($"Position: {t.position.x:0.0}, {t.position.y:0.0}, {t.position.z:0.0}", Theme.Small);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Greifen (G)")) _app.Tools.StartGrab();
+            if (GUILayout.Button("Greifen")) _app.Tools.StartGrab();
             if (GUILayout.Button("-45°")) t.Rotate(0f, -45f, 0f, Space.World);
             if (GUILayout.Button("+45°")) t.Rotate(0f, 45f, 0f, Space.World);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Auf Boden")) t.position = AppController.GroundSnap(t.position);
-            if (GUILayout.Button("Fokus (F)")) _app.Fly.Focus(t.position + Vector3.up);
+            if (GUILayout.Button("Fokus")) _app.Fly.Focus(t.position + Vector3.up);
             GUILayout.EndHorizontal();
         }
 
@@ -358,7 +356,9 @@ namespace PMW.App
                 GUILayout.EndHorizontal();
             }
             GUILayout.Space(8);
-            if (GUILayout.Button("Löschen (Entf)", Theme.Danger)) _app.Tools.RequestDelete();
+            InspectLife(a);
+            GUILayout.Space(8);
+            if (GUILayout.Button("Löschen", Theme.Danger)) _app.Tools.RequestDelete();
         }
 
         FilmCamera _lastCamera;
@@ -404,9 +404,9 @@ namespace PMW.App
             if (d.HasDollyEnd) GUILayout.Label("Kamerafahrt aktiv, wenn im Shot 'Fahrt' eingeschaltet ist.", Theme.Small);
 
             GUILayout.Space(6);
-            if (GUILayout.Button("Schnitt am Cursor (K)", Theme.Accent)) CutAtCursor();
+            if (GUILayout.Button("Schnitt am Cursor", Theme.Accent)) CutAtCursor();
             TransformButtons(c.transform);
-            if (GUILayout.Button("Löschen (Entf)", Theme.Danger)) _app.Tools.RequestDelete();
+            if (GUILayout.Button("Löschen", Theme.Danger)) _app.Tools.RequestDelete();
         }
 
         static string ActorName(string id)
@@ -430,7 +430,7 @@ namespace PMW.App
                 var copy = _app.Props.Spawn(def, p.transform.position + p.transform.right * 1.5f, p.transform.rotation, p.transform.localScale);
                 if (copy != null) _app.Tools.Select(copy);
             }
-            if (GUILayout.Button("Löschen (Entf)", Theme.Danger)) _app.Tools.RequestDelete();
+            if (GUILayout.Button("Löschen", Theme.Danger)) _app.Tools.RequestDelete();
         }
     }
 }

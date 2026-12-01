@@ -3,7 +3,6 @@ using PMW.Actors;
 using PMW.Core;
 using PMW.World;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace PMW.Film
 {
@@ -76,15 +75,15 @@ namespace PMW.Film
             var t = SelectedTransform;
             if (t == null) return;
 
-            if (PMWInput.KeyPressed(Key.G)) StartGrab();
-            if (PMWInput.KeyHeld(Key.R))
+            if (PMWInput.Pressed(PMWInput.Grab)) StartGrab();
+            if (PMWInput.Held(PMWInput.RotateHold))
                 t.Rotate(0f, PMWInput.MouseDelta.x * 0.4f, 0f, Space.World);
             float h = 0f;
-            if (PMWInput.KeyHeld(Key.PageUp)) h += 1f;
-            if (PMWInput.KeyHeld(Key.PageDown)) h -= 1f;
+            if (PMWInput.Held(PMWInput.HeightUp)) h += 1f;
+            if (PMWInput.Held(PMWInput.HeightDown)) h -= 1f;
             if (h != 0f) t.position += Vector3.up * h * 2f * Time.unscaledDeltaTime;
-            if (PMWInput.KeyPressed(Key.Delete)) RequestDelete();
-            if (PMWInput.KeyPressed(Key.F) && Services.TryGet<FlyCamera>(out var fly)) fly.Focus(t.position);
+            if (PMWInput.Pressed(PMWInput.DeleteSelection)) RequestDelete();
+            if (PMWInput.Pressed(PMWInput.Focus) && Services.TryGet<FlyCamera>(out var fly)) fly.Focus(t.position);
             if (Kind == SelectionKind.Camera && SelectedCamera != null) SelectedCamera.SyncFromTransform();
         }
 
@@ -115,8 +114,8 @@ namespace PMW.Film
                     SelectedActor.Motor.Teleport(p, t.rotation);
                 else t.position = p;
             }
-            if (PMWInput.LeftClick || PMWInput.KeyPressed(Key.G) || PMWInput.KeyPressed(Key.Enter)) Grabbing = false;
-            if (PMWInput.KeyHeld(Key.R)) t.Rotate(0f, PMWInput.MouseDelta.x * 0.4f, 0f, Space.World);
+            if (PMWInput.LeftClick || PMWInput.Pressed(PMWInput.Grab) || PMWInput.Pressed(PMWInput.Confirm)) Grabbing = false;
+            if (PMWInput.Held(PMWInput.RotateHold)) t.Rotate(0f, PMWInput.MouseDelta.x * 0.4f, 0f, Space.World);
             if (Kind == SelectionKind.Camera && SelectedCamera != null) SelectedCamera.SyncFromTransform();
         }
 

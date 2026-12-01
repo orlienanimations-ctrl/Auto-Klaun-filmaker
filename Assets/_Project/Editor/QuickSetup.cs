@@ -28,6 +28,8 @@ namespace PMW.EditorTools
                 if (PlayerSettings.colorSpace != ColorSpace.Linear) PlayerSettings.colorSpace = ColorSpace.Linear;
             });
 
+            Step("Leben-Assets (Bedürfnisse, Aktivitäten, Tagesablauf, Objektregeln)", () => LifeTools.CreateLifeAssets());
+
             var scan = SyntyScanner.Scan();
             log.Add("  " + scan.Summary);
             Step("Charaktere importieren", () => log.Add($"  {ContentImporter.ImportCharacters(scan.Characters, true)} Charaktere"));
@@ -76,8 +78,8 @@ namespace PMW.EditorTools
             int errors = findings.FindAll(f => f.Severity == Severity.Error).Count;
             int warnings = findings.FindAll(f => f.Severity == Severity.Warning).Count;
             foreach (var f in findings)
-                if (f.Severity == Severity.Error) Debug.LogError("[PMW] " + f.Message, f.Context);
-                else if (f.Severity == Severity.Warning) Debug.LogWarning("[PMW] " + f.Message, f.Context);
+                if (f.Severity == Severity.Error) Debug.LogError("[PMW] " + f.Full, f.Context);
+                else if (f.Severity == Severity.Warning) Debug.LogWarning("[PMW] " + f.Full, f.Context);
             log.Add($"Prüfung: {errors} Fehler, {warnings} Warnungen (Details in der Konsole / Setup Wizard Schritt 9)");
 
             AssetDatabase.SaveAssets();

@@ -36,6 +36,12 @@ namespace PMW.Actors
             motor.RunSpeed = def.RunSpeed;
             motor.JumpHeight = def.JumpHeight;
 
+            // Agent is created disabled (root is still inactive) so no "not on NavMesh" warnings appear;
+            // CharacterNavigator enables it once the character stands on a NavMesh.
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.enabled = false;
+            root.AddComponent<CharacterNavigator>();
+
             var actor = root.AddComponent<Actor>();
             actor.Id = ActorRegistry.UniqueId(string.IsNullOrEmpty(actorId) ? def.Id : actorId);
             actor.DisplayName = def.Label;

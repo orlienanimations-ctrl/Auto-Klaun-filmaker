@@ -20,6 +20,8 @@ namespace PMW.Actors
         public bool Grounded { get; private set; } = true;
         public float VerticalSpeed => _vy;
         public float Speed => new Vector2(_velocity.x, _velocity.z).magnitude;
+        /// <summary>Current horizontal velocity (m/s).</summary>
+        public Vector3 Velocity => _velocity;
         public bool Simulated { get; private set; } = true;
         public event System.Action Jumped;
 

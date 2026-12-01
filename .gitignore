@@ -36,3 +36,6 @@ crashlytics-buildid.txt
 .idea/
 .DS_Store
 Thumbs.db
+
+# Test release package is committed directly (not LFS) so it can be downloaded from GitHub
+!Release/*.unitypackage

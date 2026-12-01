@@ -21,6 +21,15 @@ namespace PMW.EditorTools
         [Header("Vehicles")]
         public AnimationClip Sit;
 
+        [Header("Aktivitäten (Leben / Interaktionen)")]
+        [Tooltip("Liegen/Schlafen (Bett).")] public AnimationClip Lie;
+        public AnimationClip Eat;
+        public AnimationClip Drink;
+        public AnimationClip Talk;
+        [Tooltip("Etwas benutzen/bedienen (Herd, Kühlschrank, Tür).")] public AnimationClip Use;
+        [Tooltip("Entspannt sitzen/lehnen (Sofa, Fernsehen).")] public AnimationClip Relax;
+        [Tooltip("Waschen/Duschen.")] public AnimationClip Wash;
+
         [Header("Emotes (keys 1-4)")]
         public AnimationClip Emote1;
         public AnimationClip Emote2;

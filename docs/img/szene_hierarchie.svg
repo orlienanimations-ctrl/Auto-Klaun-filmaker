@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="860" height="470" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#222">Hierarchy deiner Map-Szene nach der Einrichtung (schematisch)</text>
+  <rect x="20" y="50" width="380" height="400" rx="8" fill="#2b2b2b"/>
+  <g fill="#ddd">
+    <text x="36" y="80">▾ SanAndreas (deine Map – unverändert)</text>
+    <text x="56" y="104" fill="#999">▸ … tausende Map-Objekte …</text>
+    <text x="36" y="134" fill="#ffd166">▾ [PMW_World]</text>
+    <text x="56" y="158" fill="#ffd166">   Look 1  (optional, Volume)</text>
+    <text x="36" y="188" fill="#7bdff2">PMW_SpawnPoint</text>
+    <text x="36" y="212" fill="#7bdff2">PMW_NavArea</text>
+    <text x="36" y="236" fill="#7bdff2">PMW_MissionMarker (optional)</text>
+    <text x="36" y="266">Main Camera</text>
+    <text x="36" y="290">Directional Light (Sonne)</text>
+    <text x="36" y="326" fill="#999">— erst im Play-Modus automatisch: —</text>
+    <text x="36" y="350" fill="#b2f7b8">[PMW]  (AppController + alle Dienste)</text>
+    <text x="36" y="374" fill="#b2f7b8">Actor_… (Figuren, aus Synty-Prefabs gebaut)</text>
+    <text x="36" y="398" fill="#b2f7b8">Vehicle_… · [PMW_Props] · [PMW_FilmCameras]</text>
+  </g>
+  <g font-size="13" fill="#222">
+    <line x1="400" y1="134" x2="430" y2="134" stroke="#e09f00" stroke-width="2"/>
+    <text x="436" y="128">WorldRoot + EnvironmentController</text>
+    <text x="436" y="146" fill="#666">angelegt von: PMW → World → Aktuelle Szene vorbereiten</text>
+    <line x1="400" y1="188" x2="430" y2="188" stroke="#1d8fb0" stroke-width="2"/>
+    <text x="436" y="184">SpawnPoint – „Is Player Start“ = Startpunkt</text>
+    <text x="436" y="202" fill="#666">PMW → World → Spawn Point an Scene-View-Position</text>
+    <line x1="400" y1="212" x2="430" y2="226" stroke="#1d8fb0" stroke-width="2"/>
+    <text x="436" y="226">NavArea – Size einstellen → „NavMesh backen“</text>
+    <text x="436" y="244" fill="#666">ohne NavMesh: keine NPC-Wege, kein Hinlaufen zu Objekten</text>
+    <line x1="400" y1="350" x2="430" y2="350" stroke="#2a9d4a" stroke-width="2"/>
+    <text x="436" y="346">Nicht von Hand anlegen – entsteht beim Start,</text>
+    <text x="436" y="364">sobald die Szene einen WorldRoot enthält.</text>
+    <text x="436" y="400" fill="#666">Stühle, Betten, Kühlschränke … deiner Map werden zur Laufzeit</text>
+    <text x="436" y="418" fill="#666">per Namensregel interaktiv (SmartObject) – ohne die Szene zu ändern.</text>
+  </g>
+</svg>

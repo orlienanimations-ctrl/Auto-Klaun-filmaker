@@ -14,6 +14,9 @@ namespace PMW.World
 
         public PropService(PropCatalog catalog) { _catalog = catalog; }
 
+        /// <summary>Raised for every placed prop (used to make props interactive automatically).</summary>
+        public event Action<PlacedProp> Spawned;
+
         public PropCatalog Catalog => _catalog;
         public IReadOnlyList<PlacedProp> Props { get { _props.RemoveAll(p => p == null); return _props; } }
 
@@ -38,6 +41,7 @@ namespace PMW.World
             pp.InstanceId = string.IsNullOrEmpty(instanceId) ? PMWId.New("prop") : instanceId;
             pp.DefinitionId = def.Id;
             _props.Add(pp);
+            Spawned?.Invoke(pp);
             return pp;
         }
 

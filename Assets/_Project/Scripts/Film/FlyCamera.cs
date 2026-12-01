@@ -3,7 +3,6 @@ using PMW.Actors;
 using PMW.Core;
 using PMW.World;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace PMW.Film
 {
@@ -55,15 +54,11 @@ namespace PMW.Film
             }
 
             var rot = Quaternion.Euler(_pitch, _yaw, 0f);
-            Vector3 move = Vector3.zero;
-            if (PMWInput.KeyHeld(Key.W)) move += Vector3.forward;
-            if (PMWInput.KeyHeld(Key.S)) move += Vector3.back;
-            if (PMWInput.KeyHeld(Key.A)) move += Vector3.left;
-            if (PMWInput.KeyHeld(Key.D)) move += Vector3.right;
-            Vector3 world = rot * move;
-            if (PMWInput.KeyHeld(Key.E)) world += Vector3.up;
-            if (PMWInput.KeyHeld(Key.Q)) world += Vector3.down;
-            float speed = Speed * (PMWInput.Shift ? 4f : 1f);
+            Vector2 fly = PMWInput.FlyVector;
+            Vector3 world = rot * new Vector3(fly.x, 0f, fly.y);
+            if (PMWInput.Held(PMWInput.FlyUp)) world += Vector3.up;
+            if (PMWInput.Held(PMWInput.FlyDown)) world += Vector3.down;
+            float speed = Speed * (PMWInput.Held(PMWInput.FlyFast) ? 4f : 1f);
             _pos += world * speed * dt;
 
             pose = new CameraPose(_pos, rot, FieldOfView);

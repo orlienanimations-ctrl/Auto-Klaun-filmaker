@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="380" viewBox="0 0 860 380" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="860" height="380" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#222">Interaktionsobjekt (SmartObject) von oben – Beispiel Stuhl</text>
+  <rect x="120" y="110" width="140" height="130" rx="6" fill="#c9a27a" stroke="#7a5a3a" stroke-width="2"/>
+  <rect x="120" y="96" width="140" height="18" fill="#7a5a3a"/>
+  <text x="128" y="90" fill="#7a5a3a">Lehne</text>
+  <circle cx="190" cy="175" r="9" fill="#2b7bd6"/>
+  <line x1="190" y1="175" x2="190" y2="235" stroke="#2b7bd6" stroke-width="3"/>
+  <polygon points="183,232 197,232 190,246" fill="#2b7bd6"/>
+  <circle cx="190" cy="290" r="8" fill="#2a9d4a"/>
+  <line x1="190" y1="246" x2="190" y2="282" stroke="#2a9d4a" stroke-dasharray="5 4" stroke-width="2"/>
+  <text x="300" y="120" fill="#222" font-weight="bold">Blauer Punkt = Slot (SmartObjectSlot)</text>
+  <text x="300" y="140" fill="#444">Hier sitzt/steht/liegt die Figur. Blauer Pfeil = Blickrichtung.</text>
+  <text x="300" y="176" fill="#222" font-weight="bold">Grüner Punkt = Anlaufpunkt (Approach Offset)</text>
+  <text x="300" y="196" fill="#444">Hierhin läuft die Figur über das NavMesh, dann gleitet sie auf den Slot.</text>
+  <text x="300" y="216" fill="#444">Muss auf begehbarem Boden liegen (Validator prüft das).</text>
+  <text x="300" y="252" fill="#222" font-weight="bold">Vorne = lokale +Z-Achse des Objekts</text>
+  <text x="300" y="272" fill="#444">Zeigt ein Objekt „falsch herum“: Slot im Inspector drehen/verschieben</text>
+  <text x="300" y="292" fill="#444">oder in PMW → Leben → Interaktionsobjekt aus Auswahl → „Slots neu erzeugen“.</text>
+  <text x="20" y="350" fill="#666">Ablauf: E drücken → Menü „Hinsetzen / Entspannen“ → Figur läuft zum grünen Punkt → richtet sich auf den blauen aus → Animation → Bewegen beendet.</text>
+</svg>

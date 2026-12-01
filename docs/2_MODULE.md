@@ -7,9 +7,10 @@ Assemblies fest.
 
 ```
 PMW.App  (Bootstrap, Modi, Produktion, gesamte UI)
- ├── PMW.Gameplay ──┐          PMW.Film ──┬── PMW.Media (Audio, Export)
- │                  └── PMW.Recording ◄───┘
- │                         └── PMW.Actors ── PMW.World ── PMW.Core (Services, Events, Input, Kamera-Rig)
+ ├── PMW.Gameplay ──┬── PMW.Life (Bedürfnisse, Aktivitäten, Smart Objects, NPC-KI)
+ │                  │        └──────────────┐
+ │                  └── PMW.Recording ◄── PMW.Film ── PMW.Media (Audio, Export)
+ │                         └── PMW.Actors (inkl. Navigation) ── PMW.World ── PMW.Core (Services, Events, Input, Kamera-Rig)
 PMW.EditorTools (nur Editor)     PMW.Installer (nur Editor, ohne Abhängigkeiten)
 ```
 
@@ -29,7 +30,8 @@ nie neu geladen.
 | `Services.cs` | Service-Registry |
 | `EventBus.cs` | Typisierte Events |
 | `Events.cs` | Alle modulübergreifenden Events + `AppMode` |
-| `PMWInput.cs` | Komplette Steuerung im Code (Tastatur/Maus + Gamepad) |
+| `PMWInput.cs` | Alle Aktionen (Input System), umbelegbar, Speichern/Laden der Belegung |
+| `PMWRebinder.cs` | Interaktives Umbelegen mit Konfliktprüfung |
 | `CameraRig.cs` | Einzige Autorität über die Main Camera; Quellen mit Priorität |
 | `FileIO.cs`, `PMWLog.cs` | Speicherpfade, atomares Schreiben, Ids |
 
@@ -56,7 +58,9 @@ Dateien: `WorldRoot.cs`, `SpawnPoint.cs`, `NavArea.cs`, `EnvironmentController.c
 | `CharacterDefinition.cs`, `VehicleDefinition.cs`, `ActorCatalog.cs` | Definitionen (ScriptableObjects) und Katalog |
 | `ActorFactory.cs` | Baut Figuren und Fahrzeuge zur Laufzeit komplett zusammen, **du musst keine Prefabs bauen** |
 | `CharacterMotor.cs`, `CharacterAnimatorBridge.cs` | Bewegung und Animator-Parameter |
-| `AIWanderDriver.cs` | Statisten (NavMesh-Pfade ohne NavMeshAgent) |
+| `CharacterNavigator.cs` | Wegfindung + Ausweichen (NavMeshAgent steuert, CharacterController bewegt), Blockade-Erkennung |
+| `ActivityAnim.cs` | Animationsarten für Aktivitäten |
+| `AIWanderDriver.cs` | Ersatz-Verhalten ohne Leben-System (Spaziergang) |
 | `VehicleController.cs` | Arcade-Fahrphysik (ohne WheelCollider), Ein- und Aussteigen |
 
 **Zuweisen pro `CharacterDefinition`:**
@@ -83,6 +87,23 @@ Fahrzeugmodelle müssen mit +Z nach vorne zeigen, das ist bei Synty Standard.
 | `TakeLibrary.cs` | Takes der Produktion; spawnt fehlende Actors beim Laden |
 
 **Zuweisen:** nichts.
+
+## PMW.Life · `Scripts/Life/` (neu in v0.4)
+| Datei | Inhalt |
+|---|---|
+| `NeedDefinition.cs`, `ActivityDefinition.cs`, `DailyRoutine.cs`, `SmartObjectRules.cs`, `LifeSettings.cs` | Datenassets (Inspector) |
+| `LifeDefaults.cs` | Standardinhalte (6 Bedürfnisse, 12 Aktivitäten, Tagesablauf, 10 Regeln) |
+| `CharacterLife.cs` | Bedürfniswerte einer Figur (automatisch an jeder Figur) |
+| `SmartObject.cs`, `SmartObjectSlot.cs`, `SmartObjectBuilder.cs` | Interaktionsobjekte, Plätze, automatische Platzerzeugung |
+| `IInteractionBehaviour.cs`, `DoorBehaviour.cs` | Erweiterungspunkt für Objektlogik, Tür |
+| `UtilityPlanner.cs` | Bewertungsfunktion (rein rechnerisch, getestet) |
+| `ActivityRunner.cs` | Hinlaufen → Ausrichten → Ausführen → Aufstehen (für Spieler und NPC gleich) |
+| `LifeAIDriver.cs` | NPC-Treiber (Entscheiden, Ausführen, Umplanen, Gespräche) |
+| `ActivityDriver.cs` | Spieler-Treiber für eine gewählte Aktivität |
+| `LifeSystem.cs` | Laufzeitdienst (Verfall, Auto-Tagging, Optionen, Gespräche) |
+
+**Zuweisen:** nichts. LifeSettings wird vom Wizard angelegt und in PMWSettings → Life eingetragen.
+Details: [9_KONFIGURATION.md](9_KONFIGURATION.md).
 
 ## PMW.Gameplay · `Scripts/Gameplay/`
 Dateien: `PlayerController.cs`, `PlayerDrivers.cs`, `ThirdPersonCamera.cs`, `Interactable.cs`, `MissionDefinition.cs`,

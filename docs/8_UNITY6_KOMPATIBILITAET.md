@@ -1,6 +1,6 @@
 # 8 · Unity-6-Kompatibilitätsbericht
 
-Stand: 2026-12-01 · Code-Stand: dieser Commit
+Stand: 2026-12-01 · Code-Stand: v0.4 (inkl. Leben/Interaktion/Tastenbelegung)
 
 ## Was geprüft wurde und wie
 
@@ -26,8 +26,8 @@ Input Systems.
    (`EditorCompilation.GetTargetAssemblyDefines`, `CustomScriptAssembly.IsCompatibleWith`):
    - Version Defines werden vor den Define Constraints ausgewertet.
    - `includePlatforms`, Test-Assemblies und Referenzen nach Namen werden wie in Unity behandelt.
-3. **Editor-Durchlauf:** alle 12 PMW-Assemblies mit `UNITY_EDITOR`, den UnityEditor-Modulen und den Tests.
-4. **Player-Durchlauf:** die 8 Laufzeit-Assemblies mit Windows-Standalone-Defines, ohne UnityEditor. Damit ist
+3. **Editor-Durchlauf:** alle 13 PMW-Assemblies mit `UNITY_EDITOR`, den UnityEditor-Modulen und den Tests.
+4. **Player-Durchlauf:** die 9 Laufzeit-Assemblies mit Windows-Standalone-Defines, ohne UnityEditor. Damit ist
    sichergestellt, dass kein Editor-Code in den Build gerät.
 5. Alle Compiler-Warnungen werden ausgewertet, insbesondere `CS0618` und `CS0619` (veraltete bzw. entfernte
    Unity-APIs).
@@ -38,7 +38,7 @@ Input Systems.
 
 ## Ergebnis
 
-| Unity | Editor (12 Assemblies) | Player (8 Assemblies) | Warnungen | Dateinamensregel |
+| Unity | Editor (13 Assemblies) | Player (9 Assemblies) | Warnungen | Dateinamensregel |
 |---|---|---|---|---|
 | 6000.0.86f1 | ✅ 0 Fehler | ✅ 0 Fehler | 0 | ✅ |
 | 6000.3.29f1 | ✅ 0 Fehler | ✅ 0 Fehler | 0 | ✅ |
@@ -54,7 +54,14 @@ Input Systems.
 | 3 | `FindObjectsByType(FindObjectsSortMode)` und `FindFirstObjectByType` sind ab 6.6 veraltet | 6.6 | ab 6.4 `FindObjectsByType<T>()` (die Überladung gibt es erst ab 6.4, in 6.3 geprüft), `FindAnyObjectByType` |
 | 4 | Test-Assemblies hätten ohne installiertes Test Framework Kompilierfehler erzeugt | Projekte ohne Test Framework | Version Define `PMW_TESTFRAMEWORK` als Bedingung |
 
+| 5 | v0.4: Ein EditorWindow (`SmartObjectWindow`) lag in einer Sammeldatei | alle | eigene Datei (von der Dateinamensprüfung gefunden) |
+| 6 | v0.4: Wenn das Erzeugen der Input-Aktionen einmal scheitert, blieb das Input-System halb initialisiert | alle | Neuaufbau wird wiederholt (von einem Test gefunden) |
+
 Keine dieser Stellen hätte die frühere Prüfung gegen Unity 2021.3 gefunden.
+
+Die neuen v0.4-APIs wurden ebenfalls gegen die echten Assemblies geprüft, u. a. Input-System-Rebinding
+(`PerformInteractiveRebinding`, `Save/LoadBindingOverridesAsJson`, `OneModifier`-Composites), `NavMeshAgent` mit
+`updatePosition = false` und das Erzeugen von Animator-Zuständen.
 
 ## Abhängigkeiten der 12 Assemblies (geprüft)
 
@@ -64,8 +71,9 @@ Keine dieser Stellen hätte die frühere Prüfung gegen Unity 2021.3 gefunden.
 | PMW.World | Core | alle | ″ |
 | PMW.Actors | Core, World | alle | ″ |
 | PMW.Recording | Core, Actors | alle | ″ |
+| PMW.Life | Core, World, Actors | alle | ″ |
 | PMW.Media | Core | alle | ″ |
-| PMW.Gameplay | Core, World, Actors, Unity.InputSystem | alle | ″ |
+| PMW.Gameplay | Core, World, Actors, Life, Unity.InputSystem | alle | ″ |
 | PMW.Film | Core, World, Actors, Recording, Media, Unity.InputSystem | alle | ″ |
 | PMW.App | alle oben + Unity.InputSystem | alle | ″ |
 | PMW.EditorTools | alle Laufzeit-Assemblies | Editor | ″ |
@@ -89,14 +97,14 @@ referenzieren sich nicht gegenseitig, und es gibt keine Abhängigkeit nach oben.
 
 ## Selbst prüfen (deine exakte Unity-Version)
 
-Voraussetzungen: Python 3.9+ und .NET SDK 8.
+Voraussetzungen: Python 3.9+ und .NET SDK 8 (macOS: `brew install python dotnet@8`). Auf dem Mac erkennt das Werkzeug das `Unity.app`-Layout selbst.
 
 ```bash
-python Tools/Unity6Check/unity6check.py "C:/Program Files/Unity/Hub/Editor/6000.0.86f1" Assets/_Project C:/Temp/pmwcheck
+python3 Tools/Unity6Check/unity6check.py /Applications/Unity/Hub/Editor/6000.0.86f1 Assets/_Project /tmp/pmwcheck
 ```
 
 ```bash
-python Tools/Unity6Check/run_logic_tests.py "C:/Program Files/Unity/Hub/Editor/6000.0.86f1" C:/Temp/pmwcheck
+python3 Tools/Unity6Check/run_logic_tests.py /Applications/Unity/Hub/Editor/6000.0.86f1 /tmp/pmwcheck
 ```
 
 Der Editor-Pfad muss die Versionsnummer enthalten, so wie bei der Standardinstallation über den Unity Hub.

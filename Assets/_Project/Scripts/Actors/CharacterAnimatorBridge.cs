@@ -16,6 +16,8 @@ namespace PMW.Actors
         public static readonly int EmoteHash = Animator.StringToHash("Emote");
         public static readonly int EmoteTriggerHash = Animator.StringToHash("EmoteTrigger");
         public static readonly int SeatedHash = Animator.StringToHash("Seated");
+        public static readonly int ActivityHash = Animator.StringToHash("Activity");
+        public static readonly int InActivityHash = Animator.StringToHash("InActivity");
 
         Animator _anim;
         CharacterMotor _motor;
@@ -72,6 +74,14 @@ namespace PMW.Actors
         public void SetSeated(bool seated)
         {
             if (_anim != null && Has(SeatedHash)) _anim.SetBool(SeatedHash, seated);
+        }
+
+        /// <summary>Starts the looping activity animation (sit, lie, eat …). ActivityAnim.None ends it.</summary>
+        public void SetActivity(ActivityAnim anim)
+        {
+            if (_anim == null) return;
+            if (Has(ActivityHash)) _anim.SetInteger(ActivityHash, (int)anim);
+            if (Has(InActivityHash)) _anim.SetBool(InActivityHash, anim != ActivityAnim.None);
         }
 
         /// <summary>Used by playback: sets parameters without simulation.</summary>

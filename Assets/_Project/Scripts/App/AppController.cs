@@ -3,6 +3,7 @@ using PMW.Actors;
 using PMW.Core;
 using PMW.Film;
 using PMW.Gameplay;
+using PMW.Life;
 using PMW.Media;
 using PMW.Recording;
 using PMW.World;
@@ -64,6 +65,7 @@ namespace PMW.App
         public DirectorTools Tools { get; private set; }
         public ThirdPersonCamera PlayerCamera { get; private set; }
         public PlayerController Player { get; private set; }
+        public LifeSystem Life { get; private set; }
         public MissionService Missions { get; private set; }
         public AudioService Audio { get; private set; }
         public CaptureService Capture { get; private set; }
@@ -129,6 +131,17 @@ namespace PMW.App
             Missions.PlayerActorId = () => Player.Character != null ? Player.Character.Id : null;
             Services.Register(Missions);
 
+            // Life simulation (needs, activities, smart objects) – shared by game and film
+            Life = gameObject.AddComponent<LifeSystem>();
+            Life.Init(Settings.Life);
+            Props.Spawned += Life.TagPlacedProp;
+            Player.AutonomousDriver = a => Life.CreateDriver();
+            Player.SwitchFilter = a => Settings.SwitchIncludesExtras || !IsExtra(a);
+            _subs.Add(EventBus.Subscribe<ControlledCharacterChangedEvent>(e =>
+            {
+                if (Production != null && Mode == AppMode.Play && !LayeredRecording) Production.PlayerActorId = e.ActorId;
+            }));
+
             // Media
             Audio = gameObject.AddComponent<AudioService>();
             Audio.Library = Settings.Audio;
@@ -145,6 +158,7 @@ namespace PMW.App
 
         void Start()
         {
+            Life.AutoTagScene();
             if (!string.IsNullOrEmpty(s_PendingProduction))
             {
                 var name = s_PendingProduction;
@@ -170,7 +184,8 @@ namespace PMW.App
             if (Settings.DefaultPlayer == null) SetupProblems.Add("Keine Standard-Spielfigur gesetzt.");
             if (Settings.CharacterController == null) SetupProblems.Add("Kein Animator Controller – Figuren bleiben in T-Pose.");
             if (World != null && World.FindPlayerSpawn() == null) SetupProblems.Add("Kein Spawn Point in der Welt.");
-            if (WorldRoot.FindAll<NavArea>().Count == 0) SetupProblems.Add("Keine Nav Area – Statisten laufen nicht.");
+            if (WorldRoot.FindAll<NavArea>().Count == 0) SetupProblems.Add("Keine Nav Area – NPCs können nicht navigieren (PMW > World > Nav Area).");
+            if (Settings.Life == null) SetupProblems.Add("Keine Leben-Einstellungen – es werden die eingebauten Standardwerte benutzt (Setup Wizard → Leben).");
             foreach (var p in SetupProblems) PMWLog.Warn(p);
         }
 
@@ -200,6 +215,9 @@ namespace PMW.App
         {
             var from = Mode;
             Mode = m;
+            // Time and needs only run while playing; film work happens in a frozen world.
+            Life.Running = m == AppMode.Play;
+            Environment.HoursPerMinute = m == AppMode.Play ? Life.Settings.HoursPerRealMinute : 0f;
             EventBus.Publish(new ModeChangedEvent { From = from, To = m });
         }
 
@@ -241,8 +259,7 @@ namespace PMW.App
             foreach (var a in ActorRegistry.All)
             {
                 if (a == null) continue;
-                if (IsExtra(a)) a.SetDriver(new AIWanderDriver(a.transform.position, Settings.ExtrasRadius * 0.5f));
-                else if (a.Kind == ActorKind.Character && a.CurrentVehicle == null) a.SetDriver(IdleDriver.Instance);
+                if (a.Kind == ActorKind.Character && a.CurrentVehicle == null) a.SetDriver(Life.CreateDriver());
                 else a.SetDriver(null);
             }
 
@@ -351,6 +368,9 @@ namespace PMW.App
             foreach (var a in ActorRegistry.All)
                 if (a != null && inSequence.Contains(a.Id) && a.Id != actor.Id) a.SetDriver(PlaybackDriver.Instance);
             Player.Possess(actor);
+            // Characters that are not part of the film stay still, so the new layer is not disturbed.
+            foreach (var a in ActorRegistry.All)
+                if (a != null && a != actor && a.Kind == ActorKind.Character && !inSequence.Contains(a.Id)) a.SetDriver(FrozenDriver.Instance);
             LayeredRecording = true;
             Sequence.AudioPreview = true;
             Sequence.Seek(_layerStart);
@@ -464,6 +484,13 @@ namespace PMW.App
                 data.PlayerActorId = p != null ? p.Id : null;
             }
             SpawnExtras();
+            foreach (var st in data.LifeStates)
+            {
+                var a = ActorRegistry.Get(st.ActorId);
+                var life = a != null ? a.GetComponent<CharacterLife>() : null;
+                if (life == null) continue;
+                for (int i = 0; i < st.NeedIds.Count && i < st.Values.Count; i++) life.Set(st.NeedIds[i], st.Values[i]);
+            }
 
             Sequence.Data = data.Sequence;
             Sequence.EnsureActorsExist();
@@ -500,6 +527,16 @@ namespace PMW.App
                     entry.VehicleActorId = snap.vehicleId;
                 }
                 Production.Cast.Add(entry);
+            }
+            Production.LifeStates.Clear();
+            foreach (var a in ActorRegistry.All)
+            {
+                if (a == null || IsExtra(a)) continue;
+                var life = a.GetComponent<CharacterLife>();
+                if (life == null) continue;
+                var entry = new LifeStateEntry { ActorId = a.Id };
+                foreach (var n in life.Needs) { entry.NeedIds.Add(n.Id); entry.Values.Add(n.Value); }
+                Production.LifeStates.Add(entry);
             }
             Production.World.Environment = Environment.State;
             Production.World.Props = Props.Capture();
@@ -599,7 +636,7 @@ namespace PMW.App
             if (def == null) return null;
             var p = PointInView();
             var a = ActorFactory.SpawnCharacter(def, def.Id, p, Quaternion.Euler(0f, Rig.transform.eulerAngles.y + 180f, 0f));
-            if (a != null) a.SetDriver(Mode == AppMode.Director ? (IActorDriver)FrozenDriver.Instance : IdleDriver.Instance);
+            if (a != null) a.SetDriver(Mode == AppMode.Director ? (IActorDriver)FrozenDriver.Instance : Life.CreateDriver());
             return a;
         }
 

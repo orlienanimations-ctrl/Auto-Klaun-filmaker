@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="860" height="330" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#222">So entscheidet ein NPC (LifeAIDriver)</text>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <g stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="170" y1="110" x2="225" y2="110"/><line x1="420" y1="110" x2="475" y2="110"/>
+    <line x1="660" y1="140" x2="660" y2="200"/><line x1="560" y1="230" x2="170" y2="230"/>
+    <line x1="95" y1="200" x2="95" y2="140"/>
+  </g>
+  <g>
+    <rect x="20" y="80" width="150" height="60" rx="8" fill="#eef5ff" stroke="#2b7bd6"/>
+    <text x="40" y="106" font-weight="bold">Pause</text><text x="40" y="126" fill="#444" font-size="12">0,5–2 s</text>
+    <rect x="230" y="70" width="190" height="80" rx="8" fill="#fff6e6" stroke="#e09f00"/>
+    <text x="246" y="96" font-weight="bold">Entscheiden</text>
+    <text x="246" y="116" fill="#444" font-size="12">Bedürfnis-Dringlichkeit × Wirkung</text>
+    <text x="246" y="132" fill="#444" font-size="12">+ Tagesablauf − Entfernung</text>
+    <rect x="480" y="70" width="360" height="80" rx="8" fill="#eefbf0" stroke="#2a9d4a"/>
+    <text x="496" y="96" font-weight="bold">Ausführen (ActivityRunner)</text>
+    <text x="496" y="116" fill="#444" font-size="12">Platz reservieren → hinlaufen (NavMesh, Ausweichen)</text>
+    <text x="496" y="132" fill="#444" font-size="12">→ ausrichten → Animation → Bedürfnis steigt → aufstehen</text>
+    <rect x="560" y="200" width="280" height="70" rx="8" fill="#fdeeee" stroke="#c0392b"/>
+    <text x="576" y="224" font-weight="bold">Weg blockiert / Platz belegt?</text>
+    <text x="576" y="244" fill="#444" font-size="12">Objekt 60 s meiden → neu entscheiden</text>
+    <text x="20" y="200" fill="#444" font-size="12">fertig</text>
+  </g>
+  <text x="20" y="300" fill="#444" font-size="13">Kein Hin-und-her: Eine laufende Tätigkeit wird nur für ein kritisches Bedürfnis unterbrochen, und nur wenn die Alternative</text>
+  <text x="20" y="318" fill="#444" font-size="13">deutlich besser ist (LifeSettings → Switch Margin). Gespräche: Partner wird angefragt und sagt je nach Sozial-Wert zu.</text>
+</svg>

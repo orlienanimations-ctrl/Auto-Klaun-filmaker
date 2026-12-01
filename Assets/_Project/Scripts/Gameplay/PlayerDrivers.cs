@@ -5,9 +5,11 @@ using UnityEngine;
 namespace PMW.Gameplay
 {
     /// <summary>Player input → character motor (camera-relative). Emotes are published so takes record them.</summary>
-    public sealed class PlayerCharacterDriver : IActorDriver
+    public sealed class PlayerCharacterDriver : IActorDriver, IPlayerControlled
     {
-        public string Name => "Player";
+        public string Name => "Spieler";
+        /// <summary>True while an in-game menu (interaction menu) takes the input.</summary>
+        public static bool Suspended;
         Actor _actor;
         CharacterMotor _motor;
         CharacterAnimatorBridge _bridge;
@@ -28,6 +30,7 @@ namespace PMW.Gameplay
         public void Tick(float dt)
         {
             if (_motor == null) return;
+            if (Suspended) { _motor.SetMoveInput(Vector3.zero, false); return; }
             var cam = Camera.main;
             Vector2 mv = PMWInput.MoveVector;
             Vector3 fwd = cam != null ? cam.transform.forward : Vector3.forward;
@@ -52,7 +55,7 @@ namespace PMW.Gameplay
     }
 
     /// <summary>Player input → vehicle. W/S throttle, A/D steer, Space brake.</summary>
-    public sealed class PlayerVehicleDriver : IActorDriver
+    public sealed class PlayerVehicleDriver : IActorDriver, IPlayerControlled
     {
         public string Name => "Player (Fahrzeug)";
         VehicleController _v;

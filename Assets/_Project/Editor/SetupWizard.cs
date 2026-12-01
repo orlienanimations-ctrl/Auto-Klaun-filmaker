@@ -18,6 +18,7 @@ namespace PMW.EditorTools
         List<Finding> _findings;
         LocomotionClipSet _clips;
         string _scanSummary;
+        string _lifePreview;
 
         [MenuItem("PMW/Setup Wizard", priority = -100)]
         public static void Open() => GetWindow<SetupWizard>("PMW Setup").minSize = new Vector2(520, 600);
@@ -131,6 +132,23 @@ namespace PMW.EditorTools
                 if (GUILayout.Button("Look-Volume anlegen")) WorldTools.AddLookSlot();
             }
 
+            // Leben & Interaktion ---------------------------------------------------------------
+            Step("Leben & Interaktion", settings != null && settings.Life != null);
+            EditorGUILayout.HelpBox("Bedürfnisse, Aktivitäten, Tagesabläufe und Regeln, welche Objekte interaktiv werden " +
+                                    "(Stuhl → Sitzen, Bett → Schlafen …). Alles danach im Inspector anpassbar.", MessageType.None);
+            if (GUILayout.Button("Leben-Assets anlegen (vorhandene bleiben erhalten)")) Selection.activeObject = LifeTools.CreateLifeAssets();
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Interaktionsobjekte finden (Vorschau)")) _lifePreview = LifeTools.PreviewScene();
+                if (GUILayout.Button("Interaktionsobjekt aus Auswahl …")) LifeTools.OpenSmartObjectWindow();
+            }
+            if (!string.IsNullOrEmpty(_lifePreview)) EditorGUILayout.LabelField(_lifePreview + "\n(Zur Laufzeit automatisch – die Szene bleibt unverändert.)", EditorStyles.wordWrappedMiniLabel);
+            if (settings != null && settings.Life != null && GUILayout.Button("LifeSettings anzeigen")) Selection.activeObject = settings.Life;
+
+            // Testszene ---------------------------------------------------------------------------
+            Step("Testszene (optional, eigene Szene)", AssetDatabase.LoadAssetAtPath<SceneAsset>(LifeTools.TestScenePath) != null);
+            if (GUILayout.Button("Testszene erstellen – deine Map bleibt unberührt")) LifeTools.CreateTestScene();
+
             // 8 ------------------------------------------------------------------------------
             Step("8. Beispielmission (optional)", settings != null && settings.Missions.Count > 0);
             if (GUILayout.Button("Beispielmission 'Erster Dreh' anlegen (+ Marker an Scene-View)")) ExampleContent.CreateFirstShootMission();
@@ -142,7 +160,7 @@ namespace PMW.EditorTools
                 foreach (var f in _findings)
                 {
                     var type = f.Severity == Severity.Error ? MessageType.Error : f.Severity == Severity.Warning ? MessageType.Warning : MessageType.Info;
-                    EditorGUILayout.HelpBox(f.Message, type);
+                    EditorGUILayout.HelpBox(f.Full, type);
                     if (f.Context != null && Event.current.type == EventType.MouseDown && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
                         EditorGUIUtility.PingObject(f.Context);
                 }

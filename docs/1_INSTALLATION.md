@@ -1,187 +1,162 @@
-# 1 · Installationsanleitung (Unity 6)
+# 1 · Installationsanleitung (Unity 6, macOS / Apple Silicon)
 
-Diese Anleitung bringt POLYGON MOVIE WORLD in **dein bestehendes Unity-6-Projekt** mit der San-Andreas-Map und
-deinen Synty-POLYGON-Assets. Jeder Schritt nennt genau das Unity-Menü und das erwartete Ergebnis.
+> **Erst testen?** Für den ersten Test in einer separaten Projektkopie gibt es die Kurzanleitung
+> [TESTVERSION.md](TESTVERSION.md). Diese Anleitung hier ist die vollständige Referenz.
 
-| Geprüfte Unity-Versionen (Kompilierung) | Input System |
+| Geprüft (Kompilierung, echte Unity-Assemblies + echtes Input System) | Input System |
 |---|---|
-| 6000.0.86f1 (Unity 6.0 LTS) | 1.20.0 |
-| 6000.3.29f1 (Unity 6.3 LTS) | 1.20.1 |
-| 6000.4.11f1 (Unity 6.4) | 1.19.0 |
-| 6000.6.11f1 (Unity 6.6) | 1.20.1 |
+| Unity 6000.0.86f1 (6.0 LTS), 6000.3.29f1 (6.3 LTS), 6000.4.11f1, 6000.6.11f1 | 1.19 / 1.20 |
 
-Jede andere Unity-6-Version (6000.x) ist ebenfalls vorgesehen. Wie du deine exakte Version selbst prüfst, steht in
-[8_UNITY6_KOMPATIBILITAET.md](8_UNITY6_KOMPATIBILITAET.md).
+In Unity selbst wurde noch nichts ausgeführt, siehe [7_FUNKTIONSSTATUS.md](7_FUNKTIONSSTATUS.md).
 
 ---
 
-## Teil A – Vorbereitung (5 Minuten)
+## A. Was kommt wohin?
 
-**A1. Sicherung.** Projekt schließen und den Projektordner kopieren, oder einen Git-Commit machen.
-Die Map wird von PMW nicht verändert. Eine Ausnahme bildet der optionale Schritt „Collider ergänzen“ (D3), der sich
-mit Strg+Z rückgängig machen lässt.
-
-**A2. Unity-Version notieren.** *Help → About Unity* oder Unity Hub → Projekte → Spalte „Editor-Version“.
-
-**A3. Render-Pipeline prüfen.** *Edit → Project Settings → Graphics → Default Render Pipeline*: Hier sollte ein
-URP-Asset stehen. PMW funktioniert auch ohne URP. Die Filmlooks (Volumes) setzen allerdings URP voraus.
-
----
-
-## Teil B – Dateien einfügen (5 Minuten)
-
-**B1.** Aus diesem Repository den kompletten Ordner `Assets/_Project/` in den `Assets/`-Ordner deines Projekts
-kopieren. Im Explorer sieht das so aus:
-
-```
-DeinProjekt/
-├─ Assets/
-│  ├─ _Project/        ← neu (Scripts, Editor, Tests, Ordner)
-│  ├─ <deine Map>/
-│  └─ <Synty-Pakete>/
-├─ Packages/
-└─ ProjectSettings/
-```
-
-Den Ordner `Tools/` nicht nach `Assets/` kopieren. Er enthält Prüfwerkzeuge, die außerhalb von Unity laufen.
-
-**B2.** Unity öffnen bzw. zu Unity wechseln. Unity importiert und kompiliert automatisch (Fortschrittsbalken unten
-rechts).
-
-**B3. Mögliche Dialoge:**
-
-| Dialog | Aktion |
-|---|---|
-| „Das Paket 'Input System' fehlt …“ | **Installieren**. Danach kompiliert Unity erneut |
-| „Active Input Handling steht auf 'Input Manager (Old)' …“ | **Umstellen & Neustart** |
-| „This project is using the new input system package but the native platform backends … are not enabled“ | **Yes** (Unity startet neu) |
-
-**B4. Kontrolle.**
-- Im Hauptmenü erscheint **PMW**.
-- *Window → General → Console*: keine roten Einträge.
-- Fehlt das PMW-Menü, aber **PMW → Installer** ist da, dann ist das Input System nicht installiert. In dem Fall
-  **PMW → Installer → 1. Input System installieren** ausführen.
-
-**B5. Test Framework (für Teil E).** *Window → Package Manager → Unity Registry → Test Framework* muss installiert
-sein. In Unity-6-Vorlagen ist es Standard. Fehlt es, werden nur die PMW-Tests ausgelassen, alles andere funktioniert.
-
----
-
-## Teil C – Inhalte automatisch einbinden (10–30 Minuten, je nach Asset-Menge)
-
-**C1.** Die **Map-Szene** öffnen (*File → Open Scene*).
-
-**C2. Startpunkt festlegen.** In der **Scene View** dorthin navigieren, wo der Spieler starten soll. Die Mitte der
-Scene View sollte auf eine Straße zeigen: Doppelklick auf ein Straßenobjekt in der Hierarchy oder `F` fokussiert es.
-
-**C3.** **PMW → Komplett-Einrichtung (1 Klick)** ausführen. Diese Schritte laufen nacheinander ab:
-
-| Schritt | Ergebnis | Frage an dich |
+| Aus dem Repository | Ziel in deinem Unity-Projekt | Hinweis |
 |---|---|---|
-| Basis-Assets | `Assets/_Project/Resources/PMWSettings.asset` + Kataloge; Color Space wird auf **Linear** gestellt | – |
-| Synty-Erkennung | sucht in **allen** Ordnern, deren Pfad `Polygon` oder `Synty` enthält, nach Charakter-, Fahrzeug- und Requisiten-Prefabs | – |
-| Charaktere | eine `CharacterDefinition` je Synty-Charakter; die FBX-Rigs werden auf **Humanoid** gestellt; die erste Figur wird Spielfigur | – |
-| Fahrzeuge, Requisiten | `VehicleDefinition`s und `PropDefinition`s | – |
-| Animationen | sucht Idle/Walk/Run/Jump/Fall/Sit/Emotes im ganzen Projekt; baut `PMW_Humanoid.controller` | – |
-| Szene vorbereiten | `[PMW_World]`, Sonne, Spawn Point am Scene-View-Punkt, Build Settings | „Ist die geöffnete Szene deine Map?“ → **Ja** |
-| Collider | MeshCollider für alle Meshes ohne Collider | **Collider ergänzen**, falls die Map keine Collider hat. Bei Unsicherheit trotzdem Ja, bestehende Collider bleiben erhalten |
-| Nav Area | 300 × 300 m NavMesh um den Spawn Point (für Statisten) | **Anlegen + backen** |
-| Prüfung | Liste aller Probleme | – |
+| `Release/PMW_Testversion_v0.4.unitypackage` | *Assets → Import Package → Custom Package* | **Einfachster Weg** |
+| *oder* `Assets/_Project/` (mit allen `.meta`) | `<Projekt>/Assets/_Project/` | Im Finder kopieren, `.meta`-Dateien mitnehmen |
+| `docs/`, `Tools/`, `README.md` | **nicht** ins Projekt | Anleitungen und Prüfwerkzeuge |
 
-Zum Schluss zeigt ein Dialog die Zusammenfassung. Danach öffnet sich der **Setup Wizard** (PMW → Setup Wizard).
+**Pakete:**
 
-**C4. Ergebnis kontrollieren** (im Setup Wizard):
-- **Schritt 2 → Clip Set**: Das automatisch zugeordnete Clip Set anklicken und prüfen, ob *Idle*, *Walk* und *Run*
-  sinnvolle Clips enthalten. Falsche Clips per Drag & Drop ersetzen und **Animator Controller bauen** erneut
-  klicken.
-- **Schritt 3 → Standard-Spielfigur**: Wunschfigur auswählen.
-- **Schritt 9 → Projekt + Szene prüfen**: Alles mit rotem Symbol beheben. Ein Klick auf eine Meldung markiert das
-  betroffene Objekt.
+| Paket | Status |
+|---|---|
+| Input System | Pflicht. In Unity 6 vorinstalliert, sonst installiert PMW es auf Nachfrage |
+| Test Framework | Optional, nur für die Tests |
+| URP | Empfohlen, nur für die Filmlooks nötig |
 
-**C5. Szene speichern** (Strg+S).
+Kostenpflichtige Pakete oder externe Dienste werden **nicht** verwendet.
 
-> **Keine Synty-Pakete gefunden?** Dann liegen sie in Ordnern ohne „Polygon“ oder „Synty“ im Namen. In dem Fall im
-> Setup Wizard bei Schritt 3–5 den jeweiligen Prefab-Ordner wählen und *importieren* klicken.
-> Alternativ den Ordner im Project-Fenster auswählen → **PMW → Content → Charaktere aus Auswahl erstellen**.
+**Nach dem Import:**
+- Bei den Dialogen „Input System installieren“ und „Active Input Handling umstellen“ jeweils bestätigen.
+- Danach gibt es das Menü **PMW** und keine roten Einträge in der Console.
 
 ---
 
-## Teil D – Map-Feinschliff (nach Bedarf)
+## B. Was wird automatisch zugewiesen – und was nicht?
 
-**D1. Weitere Spawn Points:** Scene View hinbewegen → **PMW → World → Spawn Point an Scene-View-Position**. Der
-Haken *Is Player Start* markiert den Startpunkt.
+Du musst **keine Skripte von Hand an GameObjects hängen**, um zu spielen. Die Tabelle zeigt, was woher kommt:
 
-**D2. Weitere Nav Areas** für Statisten in anderen Stadtteilen:
-1. **PMW → World → Nav Area an Scene-View-Position**.
-2. Im Inspector die *Size* anpassen.
-3. **NavMesh backen**.
+| Skript / Komponente | Gehört an | Wer legt es an? |
+|---|---|---|
+| `WorldRoot`, `EnvironmentController` | `[PMW_World]` in der Map-Szene | **Wizard** (*PMW → World → Aktuelle Szene vorbereiten*) |
+| `SpawnPoint` | leeres GameObject auf der Straße | **Wizard** (1. Spawn) / du (weitere per Menü) |
+| `NavArea` | leeres GameObject, Box über dem begehbaren Bereich | **Wizard** (fragt) / du per Menü |
+| `AppController` + alle Dienste, UI, Kameras | `[PMW]` | **automatisch beim Play** |
+| `Actor`, `CharacterMotor`, `CharacterNavigator`, `NavMeshAgent`, `CharacterController`, `CharacterAnimatorBridge`, `CharacterLife` | jede Figur | **automatisch beim Spawnen** aus der `CharacterDefinition` |
+| `Actor`, `VehicleController`, `Rigidbody`, `BoxCollider` | jedes Fahrzeug | **automatisch beim Spawnen** aus der `VehicleDefinition` |
+| `SmartObject` + `SmartObjectSlot` | Stühle, Betten, Kühlschränke … | **automatisch zur Laufzeit** per Namensregel (Szene bleibt unverändert) – oder dauerhaft per Menü |
+| `DoorBehaviour` | Türen (einzelnes Objekt, Pivot an der Angel) | per Regel „Tür“ (standardmäßig aus) oder *Add Component* |
+| `Interactable` | beliebiges Objekt mit eigener Aktion (UnityEvent) | **du**, optional |
+| `MissionMarker` | Missionsziele | du per Menü, optional |
+| Look-Volumes, Wetter-Partikel | Kinder von `[PMW_World]` | du per Menü, optional |
 
-Mehrere Bereiche mit 300–600 m sind schneller zu backen als ein großer.
-
-**D3. Collider gezielt ergänzen:** Den Map-Root (oder Teile davon) in der Hierarchy markieren → **PMW → World →
-Collider ergänzen**. Ohne Auswahl wirkt der Befehl auf die ganze Szene.
-
-**D4. Missions-Marker:** **PMW → World → Missions-Marker an Scene-View-Position**, dann die *Id* setzen (z. B.
-`set_1`). Mit **Setup Wizard → Schritt 8** legst du eine Beispielmission inklusive Marker an.
-
-**D5. Filmlooks:**
-1. **PMW → World → Look-Volume anlegen**.
-2. Am neuen Objekt *Add Component → Volume*, *Mode = Global*, *Profile → New*.
-3. Effekte hinzufügen, z. B. Color Adjustments, Bloom oder Vignette.
-
-**D6. Wetter:**
-1. Ein Partikelsystem (z. B. Regen) als Kind von `[PMW_World]` anlegen.
-2. Im `Environment Controller` → *Weathers* eintragen.
-
-**D7. Interaktive Objekte:** An ein Map-Objekt *Add Component → Interactable* hängen und *Id* und *Prompt* setzen.
-Optional *On Interact* belegen.
-
-**D8. Kamera:** Die Szene braucht genau **eine** aktive Kamera mit Tag `MainCamera`. Fehlt sie, erzeugt PMW eine.
-Zusätzliche Kameras der Map deaktivieren.
+![Hierarchy nach der Einrichtung](img/szene_hierarchie.svg)
 
 ---
 
-## Teil E – Tests (5 Minuten)
+## C. Automatische Einrichtung (Synty + Animationen + Leben)
 
-**E1.** *Window → General → Test Runner*.
+1. Die **Map-Szene** öffnen.
+2. Die **Scene View** auf die Straße richten, auf der du starten willst.
+3. **PMW → Komplett-Einrichtung (1 Klick)**.
 
-**E2.** Tab **EditMode** → **Run All**. Erwartung: 25 grüne Tests.
+| Schritt | Ergebnis | Ändert die Szene? |
+|---|---|---|
+| Basis-Assets | `Resources/PMWSettings` + Kataloge, Color Space Linear | nein |
+| Leben-Assets | `Data/Life/…`: 6 Bedürfnisse, 12 Aktivitäten, Tagesablauf, Objektregeln | nein |
+| Synty-Erkennung | alle Ordner mit „Polygon“ oder „Synty“ im Pfad | nein |
+| Charaktere, Fahrzeuge, Requisiten | Definitionen + Kataloge; Charakter-Rigs auf Humanoid | nein (nur Import-Einstellung der FBX) |
+| Animationen | `PMW_Humanoid.controller` mit Laufen/Springen/Sitzen/Liegen/Essen/Trinken/Reden/Benutzen/Entspannen/Waschen | nein |
+| Szene vorbereiten | `[PMW_World]`, Sonne, Spawn Point, Build Settings | **ja, nur nach Rückfrage** |
+| Collider | MeshCollider für Meshes ohne Collider | **ja, nur nach Rückfrage**, Undo möglich |
+| Nav Area | 300 × 300 m NavMesh um den Spawn | **ja, nur nach Rückfrage** |
+| Prüfung | Liste aller Probleme mit Lösungsschritt | nein |
 
-**E3.** Tab **PlayMode** → **Run All**. Erwartung: 2 grüne Tests. Unity erzeugt dafür eine leere Testszene, deine Map
-wird nicht verändert.
-
-**E4.** Bei roten Tests: Den Test anklicken, die Meldung unten im Test Runner kopieren und mir schicken.
+Danach den **Setup Wizard** (*PMW → Setup Wizard*) durchgehen:
+- **Schritt 2 – Clip Set prüfen.** Für jede Zeile (Idle, Walk, Run, Sit, Lie, Eat, Drink, Talk, Use, Relax, Wash,
+  Emotes) einen passenden Humanoid-Clip setzen und **Animator Controller bauen** klicken. Fehlende Clips sind kein
+  Fehler; die Figur steht dann nur am Platz.
+- **Schritt 3 – Standard-Spielfigur** wählen.
+- **Leben & Interaktion → Interaktionsobjekte finden (Vorschau).** Zeigt, welche Map-Objekte erkannt werden.
+- **Schritt 9 – Prüfen.** Jede Meldung nennt die Lösung. Ein Klick markiert das Objekt.
 
 ---
 
-## Teil F – Starten
+## D. Inspector-Felder, die du kennen solltest
 
-**F1.** Map-Szene geöffnet lassen → **Play**.
+Alle Felder mit Bedeutung stehen in [9_KONFIGURATION.md](9_KONFIGURATION.md). Hier die wichtigsten nach Objekttyp.
 
-**F2.** Hauptmenü → Name eingeben → **Erstellen**. Danach weiter mit der 16-Punkte-Abnahme in
-[3_PRUEFSCHRITTE.md](3_PRUEFSCHRITTE.md).
+### Spieler
+| Asset / Komponente | Feld | Was eintragen |
+|---|---|---|
+| PMWSettings | Default Player | Deine Hauptfigur |
+| CharacterDefinition | Walk/Run Speed, Jump Height | Bewegung |
+| PMWSettings | Switch Includes Extras | Auch Statisten steuerbar (C/X) |
 
-**F3. Build:**
-1. *File → Build Profiles* → **Windows** → Szene ist bereits eingetragen → **Build**.
-2. Für MP4-Export im Build: `ffmpeg.exe` nach `Assets/StreamingAssets/ffmpeg/` legen (siehe [4_EXPORT.md](4_EXPORT.md)).
+### NPCs
+| Asset | Feld | Wirkung |
+|---|---|---|
+| PMWSettings | Extras Count / Radius / Pool | Anzahl, Bereich und Aussehen der Statisten |
+| LifeSettings | KI-Entscheidungen, Soziales, Spazieren | Verhalten |
+| Need_* | Decay Per Hour, Critical Below | Wie schnell Bedürfnisse entstehen |
+| Routine_Standard | Blöcke | Tagesablauf |
+
+### Fahrzeuge
+| Asset | Feld | Was eintragen |
+|---|---|---|
+| VehicleDefinition | Model Prefab | Synty-Fahrzeug (vom Import gesetzt) |
+| | Driver Seat / Exit Point | Lokale Positionen für Sitz und Ausstieg |
+| | Max Speed, Grip, Steer | Fahrverhalten |
+
+### Interaktionsobjekte
+| Wo | Feld | Was eintragen |
+|---|---|---|
+| SmartObjectRules | Keywords | Namensteile deiner Map-Objekte (z. B. `bench`, `chair`) |
+| SmartObject | Activities, Interaction Range | Was man tun kann, Reichweite |
+| SmartObjectSlot | Position/Rotation, Approach Offset | Sitz-/Stehplatz und Anlaufpunkt |
 
 ---
+
+## E. Map einbinden – Spawn, Navigation, Interaktionsbereiche
+
+1. **Spawn Points:** Scene View hinbewegen → *PMW → World → Spawn Point an Scene-View-Position*. Einer bekommt
+   *Is Player Start*.
+2. **Collider:** Map-Root markieren → *PMW → World → Collider ergänzen*. Ohne Collider fallen Figuren durch den Boden,
+   Autos ebenso, und das NavMesh bleibt leer.
+3. **Navigation:**
+   1. *PMW → World → Nav Area an Scene-View-Position* → *Size* auf den Stadtteil ziehen (300–600 m) → **NavMesh backen**.
+   2. Für weitere Stadtteile weitere Nav Areas anlegen.
+   3. Bei engen Durchgängen: *Window → AI → Navigation → Agents → Radius 0.3–0.4*, dann neu backen.
+4. **Interaktionsbereiche:**
+   - **Automatisch:** Objekte, deren Name zu einer Regel passt, werden beim Start interaktiv. Das prüfst du mit
+     *PMW → Leben → Interaktionsobjekte in Szene finden*.
+   - **Gezielt:** Objekt(e) markieren → *PMW → Leben → Interaktionsobjekt aus Auswahl …* → Typ wählen → *Anwenden*.
+     Danach lassen sich die Slots (blau = Platz, grün = Anlaufpunkt) verschieben.
+   - **Eigenes Verhalten:** *Add Component → SmartObject* und unter *On Activity Started* z. B. ein Licht einschalten.
+5. **Prüfen:** *PMW → Projekt prüfen*. Gemeldet werden u. a. Slots außerhalb des NavMesh, fehlende Collider unter dem
+   Spawn und ein veralteter Animator.
+
+---
+
+## F. Starten, Speichern, Build
+
+- **Play** → Hauptmenü → *Erstellen*. Spiel, Film, Figuren und Bedürfnisse liegen in **einer** Produktionsdatei.
+- Speicherort auf dem Mac: `~/Library/Application Support/<Firma>/<Produkt>/Productions/`.
+- **Build:** *File → Build Profiles → macOS* → *Build*. Für MP4-Export im Build: `brew install ffmpeg` (wird
+  automatisch gefunden) oder `ffmpeg` nach `Assets/StreamingAssets/ffmpeg/ffmpeg` legen.
 
 ## Häufige Probleme
 
-| Symptom | Ursache | Lösung |
-|---|---|---|
-| Kein Menü **PMW** | Kompilierfehler oder Input System fehlt | Console prüfen; **PMW → Installer** |
-| Figur fällt durch den Boden | Map ohne Collider an dieser Stelle | D3, dann Wizard Schritt 9 |
-| Figur in T-Pose | Clip Set leer / falsche Clips / Rig nicht Humanoid | C4; im Clip Set Humanoid-Clips verwenden |
-| Figur bewegt sich, Animation „rutscht“ | Walk/Run-Schwellen passen nicht zu den Clips | Clip Set → *Walk Speed* / *Run Speed* anpassen, Controller neu bauen |
-| Animation friert nach einem Zyklus ein | Clip nicht auf Loop gestellt | Clip-FBX → Animation → *Loop Time* (Wizard Schritt 9 meldet das) |
-| Statisten stehen still | Keine gebackene Nav Area am Spawn | D2 |
-| Hauptmenü-Kamera schaut ins Leere | Spawn Point weit weg von der Map-Mitte | `WorldRoot` → *Menu Orbit Center* setzen |
-| Export ohne MP4 | ffmpeg nicht gefunden | [4_EXPORT.md](4_EXPORT.md) |
-
----
-
-### Hinweis zur San-Andreas-Map
-Die Map ist geistiges Eigentum von Rockstar Games. Für private Nutzung und Entwicklung ist das unkritisch; vor einem
-öffentlichen Release bitte die Rechte klären. PMW funktioniert mit jeder Szene, die einen `WorldRoot` enthält.
+| Symptom | Lösung |
+|---|---|
+| Kein Menü PMW | Console lesen; *PMW → Installer* |
+| Figur fällt durch | Abschnitt E2, dann *Projekt prüfen* |
+| NPCs stehen nur herum | Nav Area fehlt oder ist nicht gebacken (E3); keine Interaktionsobjekte in 80 m (E4) |
+| NPC läuft nicht zum Stuhl | grüner Anlaufpunkt nicht auf dem NavMesh → Slot verschieben (Validator meldet das) |
+| Figur sitzt neben/hinter dem Stuhl | Slot im Inspector verschieben/drehen (Stuhl „vorne“ = +Z) |
+| T-Pose / steht beim Schlafen | Clip Set ergänzen → Animator Controller bauen |
+| „Animator ist veraltet“ | Wizard Schritt 2 → Animator Controller bauen |
+| Taste reagiert nicht | Esc → Einstellungen → Tastenbelegung → „Alles auf Standard“ |

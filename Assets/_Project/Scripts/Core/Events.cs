@@ -25,6 +25,7 @@ namespace PMW.Core
         public const string ExitVehicle = "exit_vehicle";
         public const string Speak = "speak";
         public const string Jump = "jump";
+        public const string Activity = "activity";
     }
 
     // ---- Recording ---------------------------------------------------------------------------
@@ -40,6 +41,7 @@ namespace PMW.Core
     public struct MissionStartedEvent { public string MissionId; }
     public struct MissionCompletedEvent { public string MissionId; }
     public struct UnlockedEvent { public string UnlockId; }
+    public struct ControlledCharacterChangedEvent { public string ActorId; }
 
     public static class Notify
     {

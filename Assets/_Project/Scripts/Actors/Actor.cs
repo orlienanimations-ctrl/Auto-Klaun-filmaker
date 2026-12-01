@@ -92,6 +92,9 @@ namespace PMW.Actors
         public string Label => string.IsNullOrEmpty(DisplayName) ? name : DisplayName;
     }
 
+    /// <summary>Marker for drivers that receive player input (used e.g. to show needs of the controlled character).</summary>
+    public interface IPlayerControlled { }
+
     /// <summary>Marker for drivers that set the pose directly (playback / frozen) instead of simulating physics.</summary>
     public interface IPosingDriver : IActorDriver { }
 

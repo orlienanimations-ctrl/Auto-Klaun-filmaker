@@ -1,117 +1,93 @@
-# 7 · Funktionsliste mit Prüfstatus
+# 7 · Funktionsliste mit Umsetzungs- und Prüfstatus (v0.4)
 
-## Was die Spalten bedeuten
+**Umsetzung:** ✅ implementiert · ◐ teilweise · ✗ fehlt
+**Prüfung:**
 
-| Spalte | Bedeutung |
+| Kürzel | Bedeutung |
 |---|---|
-| **K** – gegen Unity 6 kompiliert | Der Code kompiliert gegen die echten Assemblies von Unity 6000.0 / 6.3 / 6.4 / 6.6 und das echte Input System, im Editor- und Player-Durchlauf, ohne Fehler und Warnungen ([Bericht](8_UNITY6_KOMPATIBILITAET.md)). **Gilt für alle Funktionen.** |
-| **A** – außerhalb Unity ausgeführt | Die Logik wurde durch automatische Tests tatsächlich ausgeführt (.NET 8 mit Unity-6-Engine-Bibliotheken, ohne Unity-Editor). 19 von 25 EditMode-Tests. |
-| **U** – in Unity getestet | **Bei keiner Funktion der Fall.** Es lief kein Unity-Editor. Das passiert erst bei dir (Tests + Abnahme). |
-| Unity-Test | Automatischer Test, der in Unity laufen muss: EM = EditMode, PM = PlayMode |
-| Abnahme | Punkt der manuellen Abnahme in [3_PRUEFSCHRITTE.md](3_PRUEFSCHRITTE.md) |
+| **K** | Kompiliert gegen die echten Assemblies von Unity 6.0 / 6.3 / 6.4 / 6.6 und das echte Input System, im Editor- und Player-Durchlauf, mit 0 Fehlern und 0 Warnungen. **Gilt für alle implementierten Funktionen.** |
+| **A** | Logik außerhalb von Unity tatsächlich ausgeführt (20 Tests, alle bestanden) |
+| **U** | **In Unity ausgeführt: bei keiner Funktion.** Es lief kein Unity-Editor |
 
-Status: ✅ ja · — nein
+Unity-Tests (müssen bei dir laufen): EditMode 35, PlayMode 5. Die Spalte „Test“ nennt den Test, der die Funktion
+abdeckt.
 
----
+## Leben & NPC-KI (neu)
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| 6 Bedürfnisse (Hunger, Durst, Energie, Hygiene, Sozial, Freizeit), frei erweiterbar als Assets | ✅ | – | EM Defaults_AreConsistent |
+| Bedürfnis-Verfall nach Spielzeit, pausiert im Regiemodus | ✅ | – | PM Npc_WithLowThirst |
+| Bedürfnis-HUD der gesteuerten Figur, Bedürfnis-Regler im Regie-Inspektor | ✅ | – | Abnahme T1, T14 |
+| Bedürfnisse im Spielstand speichern/laden | ✅ | – | – |
+| Entscheidungslogik (Dringlichkeit × Wirkung + Tagesablauf − Entfernung + Zufall) | ✅ | – | EM Planner_* (4) |
+| Kein Hin-und-her (Commitment, Switch Margin, Unterbrechen nur bei kritischem Bedürfnis) | ✅ | – | EM Planner_CommitmentPreventsFlipFlop |
+| Blockierte/unerreichbare Ziele meiden und neu entscheiden | ✅ | – | – |
+| Plätze reservieren (keine zwei Figuren auf einem Stuhl) | ✅ | – | – |
+| Tagesabläufe (Blöcke, über Mitternacht, „in der Nähe des Zuhauses“) | ✅ | – | EM Routine_BonusAndWrapAroundMidnight |
+| Gespräche NPC↔NPC (Anfrage, Zusage je nach Sozial-Wert, zueinander drehen, Reden) | ✅ | – | Abnahme T2 |
+| Gespräch Spieler → NPC („Ansprechen“) | ✅ | – | Abnahme T7 |
+| Spazieren als Lückenfüller (gezielt, erreichbar, nicht ziellos) | ✅ | – | – |
+| Eigenes „Zuhause“/Arbeitsplatz-Objekt je NPC | ◐ | – | Spawn-Position gilt als Zuhause |
+| Sprachausgabe/Sprechblasen | ✗ | – | – |
 
-## Core
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Service-Registry | ✅ | ✅ | — | EM | – |
-| Typisierter EventBus (inkl. Abmelden während eines Events) | ✅ | ✅ | — | EM | – |
-| Ids / Dateinamen bereinigen | ✅ | ✅ | — | EM | – |
-| Steuerung im Code (Tastatur/Maus + Gamepad, Input System) | ✅ | — | — | – | B3 |
-| Kamera-Rig: eine Main Camera, Quellen mit Priorität, Überblendung | ✅ | — | — | – | B3, B7, B9 |
-| Atomares Speichern von Dateien | ✅ | — | — | – | B14 |
+## Navigation
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| NavMesh-Pfade (keine Wege durch Wände), Bake ohne AI-Navigation-Paket | ✅ | – | PM Navigator_WalksAroundWall |
+| Ausweichen anderer Figuren (NavMeshAgent-Avoidance) + Kapsel-Kollision (kein Übereinanderstehen) | ✅ | – | Abnahme T2 |
+| Blockade-Erkennung, Seitschritt, Neuplanung, nach 3 Versuchen „blockiert“ | ✅ | – | – |
+| Teil-Pfade erkennen (Ziel unerreichbar) | ✅ | – | – |
+| Spieler wird von NPCs umgangen | ✅ | – | – |
+| NPC-Verkehr (fahrende Autos) | ✗ | – | – |
 
-## World
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| WorldRoot: automatischer Start in jeder Map-Szene | ✅ | — | — | PM | B1 |
-| Spawn Points | ✅ | — | — | PM | B2 |
-| Nav Areas: NavMesh backen ohne AI-Navigation-Paket | ✅ | — | — | – | Statisten in B2 |
-| Tageszeit (Sonne, Farbe, Intensität), Looks (Volumes), Wetter | ✅ | — | — | – | B13 |
-| Requisiten: Katalog, platzieren, speichern, laden | ✅ | — | — | – | B12, B14 |
+## Universelles Interaktionssystem
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| Objekt ansehen + E → Menü mit passenden Aktionen (Wirkung angezeigt, belegt = ausgegraut) | ✅ | – | Abnahme T3 |
+| Selbstständig hinlaufen, exakt ausrichten, Animation, beenden (Bewegen/E), wieder steuerbar | ✅ | – | PM Player_ActivityAtChair |
+| Gleiches System für NPCs | ✅ | – | PM Npc_WithLowThirst |
+| Regeln für Stuhl, Sofa/Bank, Bett, Kühlschrank, Herd, Automat, Waschbecken, Dusche, Fernseher | ✅ | ✅ (Regel-Matching) | EM Rule_* |
+| Automatisch zur Laufzeit für Map-Objekte und platzierte Requisiten (Szene unverändert) | ✅ | – | – |
+| Fahrzeuge über das Menü (Einsteigen), Aussteigen mit E | ✅ | – | Abnahme |
+| Figuren über das Menü (Ansprechen, Steuern) | ✅ | – | Abnahme T7 |
+| Erweiterbar: neue Aktivitäten/Regeln als Assets, eigene Logik über `IInteractionBehaviour` oder UnityEvents | ✅ | – | – |
+| Türen | ◐ | – | Drehung um den Pivot; Regel standardmäßig aus |
+| Gegenstände aufheben/tragen, Inventar | ✗ | – | – |
+| Gamepad-Auswahl im Menü | ◐ | – | Öffnen/Schließen ja, Auswahl per Maus/Ziffern |
 
-## Actors
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Figuren zur Laufzeit aus Synty-Prefabs bauen (Collider, Motor, Animator) | ✅ | — | — | PM (Ersatzmodell) | B2 |
-| Charakter-Motor: laufen, rennen, springen, Schwerkraft | ✅ | — | — | PM | B3 |
-| Animator-Brücke (Parameter, Emotes, Sitzen) | ✅ | — | — | – | B3, B4 |
-| Austauschbare Steuerung: Spieler / KI / Wiedergabe / eingefroren | ✅ | — | — | PM | B7, B8 |
-| KI-Statisten (Wegfindung ohne NavMeshAgent) | ✅ | — | — | – | B2 |
-| Fahrzeuge: Arcade-Physik, Ein-/Aussteigen, Räder, Aufrichten | ✅ | — | — | – | B5 |
+## Tastenbelegung
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| 30 umbelegbare Aktionen (Spieler, Allgemein, Regie; Maus-Kamera über Empfindlichkeit), Unity Input System | ✅ | – | EM Input_* |
+| Jede Tastatur-/Maustaste im Spiel ändern (inkl. Teile von WASD und Strg/Cmd+S) | ✅ | – | Abnahme T10 |
+| Konflikterkennung (nur bei gleichzeitig aktiven Kategorien) mit Tauschen/Behalten/Rückgängig | ✅ | – | EM Input_DefaultBindingsHaveNoConflicts |
+| Speichern, Laden nach Neustart, Verwerfen, Standard pro Aktion und gesamt | ✅ | – | Abnahme T11–T12 |
+| Hilfe/HUD zeigen die **aktuelle** Belegung | ✅ | – | – |
+| Gamepad-Belegung ändern | ✗ | – | Gamepad ist fest belegt |
 
-## Recording
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Aufnahme mit 30 Hz (Position, Rotation, Animator-Zustand, Sichtbarkeit, Sitzen) | ✅ | — | — | PM | B6 |
-| Aktionen mitschneiden (Emote, Interaktion, Fahrzeug) | ✅ | — | — | – | B6 |
-| Binärformat `.take`: Schreiben/Lesen | ✅ | — | — | EM | B14 |
-| Binärformat: ungültige Dateien abweisen | ✅ | ✅ | — | EM | – |
-| Wiedergabe mit Interpolation, Zustandswechsel | ✅ | — | — | EM, PM | B8 |
-| Fehlende Actors beim Laden automatisch erzeugen | ✅ | — | — | – | B14 |
+## Charakterwechsel & gemeinsame Welt
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| Wechseln mit C/X oder über das Menü („Diese Figur steuern“) | ✅ | – | Abnahme T8 |
+| Die verlassene Figur handelt autonom weiter (Bedürfnis-KI) | ✅ | – | Abnahme T8 |
+| Treiberkonzept erhalten: Spieler-, KI-, Wiedergabe-, Eingefroren-Treiber | ✅ | – | PM |
+| Aktivitäten werden aufgenommen und im Film wiedergegeben (Animator-Zustände + Ereignisse) | ✅ | – | Abnahme T13 |
+| Gespräche erzeugen „Sprechen“-Ereignisse → Auto-Regie schneidet auf Nahaufnahmen | ✅ | – | – |
+| Spiel und Film: dieselben Figuren, Objekte, Weltzustände, eine Produktionsdatei | ✅ | – | – |
+| Zeit läuft nur im Spielmodus, Regie arbeitet in eingefrorener Welt | ✅ | – | – |
 
-## Gameplay
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Spielersteuerung, 3rd-Person-Kamera mit Kollision und Zoom | ✅ | — | — | – | B3 |
-| Interaktion (`Interactable`) | ✅ | — | — | – | – |
-| Fahrzeuge betreten und verlassen | ✅ | — | — | – | B5 |
-| Missionen über Spiel- **und** Film-Ereignisse, Freischaltungen | ✅ | — | — | EM | B16 |
-| Missions-Marker mit Leuchtsäule | ✅ | — | — | – | B16 |
-| Rücksetzen beim Fall unter die Map | ✅ | — | — | – | – |
+## Einrichtung & Diagnose
+| Funktion | Stand | A | Test |
+|---|---|---|---|
+| Komplett-Einrichtung inkl. Leben-Assets, Szenenänderungen nur nach Rückfrage | ✅ | – | – |
+| Synty-Erkennung, Import, Humanoid-Rigs, Animator mit Aktivitätszuständen | ✅ | – | – |
+| Validator mit **Lösungsschritt** je Meldung (Collider, NavMesh, Slots, Animator, Leben-Assets …) | ✅ | – | – |
+| Interaktionsobjekte: Vorschau, dauerhaft anlegen (mit Undo), aus Auswahl, Slots neu erzeugen | ✅ | – | – |
+| Testszene (eigene Szene, Map unberührt) | ✅ | – | TESTVERSION |
+| Importierbare Testversion (.unitypackage) mit stabilen GUIDs | ✅ | – | – |
+| Screenshots in der Anleitung | ◐ | – | Schematische Abbildungen; echte Screenshots brauchen einen laufenden Editor |
 
-## Film
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Schnittdaten: Shot am Zeitpunkt, Schnitt einfügen, Shot entfernen | ✅ | ✅ | — | EM | B10 |
-| Auf- und Abblenden | ✅ | ✅ | — | EM | B15 |
-| Sequenzdauer (Takes, Shots, Ton) | ✅ | ✅ | — | EM | – |
-| Auto-Regie: Planung (lückenlos, Mindest-/Maximallänge, Dialog → Nahaufnahme) | ✅ | ✅ | — | EM | B7 |
-| Auto-Regie: Kameras anlegen und folgen lassen | ✅ | — | — | – | B7, B9 |
-| Filmkameras: Brennweite (→ Bildwinkel), Folgen, Blickziel, Handkamera, Kamerafahrt | ✅ | Brennweite ✅ | — | EM | B10 |
-| Sequenz-Player: Vorschau, Scrubben, Schleife, Ton-Vorschau | ✅ | — | — | – | B8, B9 |
-| Ebenen-Aufnahme (alte Szene läuft, neue Figur wird dazu aufgenommen) | ✅ | — | — | – | B11 |
-| Flugkamera, Auswahl, Greifen, Drehen, Höhe, Löschen, Fokus | ✅ | — | — | – | B10, B12 |
-
-## Media
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Offline-Tonmischung (Versatz, Summe, Begrenzung, Umrechnung der Abtastrate) | ✅ | ✅ | — | EM | B15 |
-| WAV-Export | ✅ | ✅ | — | EM | B15 |
-| Audio-Bibliothek, Musik, Einzelsounds, Cue-Vorschau | ✅ | — | — | – | B15 |
-| Export Bild für Bild mit festem Zeitschritt, Vorschau, Abbruch | ✅ | — | — | – | B15 |
-| MP4 über ffmpeg (mit Ton), Fallback auf Bildsequenz | ✅ | — | — | – | B15 |
-
-## App / UI
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Moduswechsel Menü ↔ Spiel ↔ Regie ↔ Export ohne Neuladen | ✅ | — | — | PM | B7 |
-| Produktion: neu, speichern, laden, löschen (eine Datei für Spiel + Film) | ✅ | — | — | EM (JSON), PM | B14 |
-| Zustand der Live-Szene beim Wechsel in die Regie sichern und zurücksetzen | ✅ | — | — | – | B7 |
-| Hauptmenü, HUD, Pause, Einstellungen, Hilfe, Meldungen | ✅ | — | — | – | B1–B6 |
-| Regie-Oberfläche: Bibliotheken, Inspektor, Zeitleiste (Ziehen, Scrubben, Zoom) | ✅ | — | — | – | B7–B13 |
-| Export-Dialog + Fortschritt | ✅ | — | — | – | B15 |
-
-## Editor-Werkzeuge
-| Funktion | K | A | U | Unity-Test | Abnahme |
-|---|---|---|---|---|---|
-| Komplett-Einrichtung (1 Klick) | ✅ | — | — | – | Installation C3 |
-| Synty-Erkennung über alle Pakete | ✅ | — | — | – | C3 |
-| Import Charaktere (inkl. Humanoid-Rig), Fahrzeuge, Requisiten, Audio | ✅ | — | — | – | C3 |
-| Animator-Generator + Clip-Suche | ✅ | — | — | – | C4 |
-| Szene vorbereiten, Collider, Spawn, Marker, Nav Areas, Looks, Build Settings | ✅ | — | — | – | C3, D1–D6 |
-| Validator (Projekt + Szene) | ✅ | — | — | – | C4 |
-| Installer (Input System, Input Handling) | ✅ | — | — | – | B3 |
-
----
-
-### Zusammenfassung
-- **Alle** Funktionen: gegen Unity 6 kompiliert (K).
-- **19 automatische Tests** liefen tatsächlich, ohne Fehler. Sie decken EventBus, Services, Ids, die gesamte
-  Schnittlogik, Blenden, die Auto-Regie-Planung, die Brennweitenumrechnung, Tonmischung, WAV und die
-  Take-Fehlererkennung ab.
-- **Nicht ausgeführt:** 6 EditMode-Tests, die die native Unity-Laufzeit brauchen (JSON, Quaternion-Interpolation,
-  Missionen, Take-Hin-/Rückweg), beide PlayMode-Tests und das gesamte Laufzeitverhalten in Unity.
+## Bestehende Systeme (aus v0.3, weiterhin enthalten)
+Aufnahme und Wiedergabe, Ebenen-Aufnahme, Filmkameras, Schnitt, Blenden, Auto-Regie, Export (MP4 über ffmpeg),
+Missionen, Fahrzeuge, Requisiten, Tageszeit/Looks/Wetter, Speichern/Laden. Alle sind **K**; die Logik ist teils
+**A** (Schnitt, Blenden, Auto-Regie-Planung, Tonmischung, WAV, EventBus).

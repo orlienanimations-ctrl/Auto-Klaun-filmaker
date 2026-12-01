@@ -19,7 +19,14 @@ namespace PMW.EditorTools
             new[] { "wave", "greet", "hello" },
             new[] { "dance" },
             new[] { "cheer", "clap", "celebrate", "victory" },
-            new[] { "point", "talk", "angry", "shrug", "laugh" },
+            new[] { "point", "angry", "shrug", "laugh" },
+            new[] { "sleep", "lying", "lie_", "laying", "lay_" },
+            new[] { "eat", "eating" },
+            new[] { "drink", "drinking" },
+            new[] { "talk", "talking", "conversation", "chat" },
+            new[] { "interact", "use", "button", "pickup", "pick_up", "cook" },
+            new[] { "relax", "lean", "sit_idle", "sitting_idle", "chill" },
+            new[] { "wash", "shower", "clean" },
         };
 
         static readonly string[] Avoid = { "crouch", "strafe", "back", "left", "right", "injured", "turn", "start", "stop", "gun", "rifle", "pistol", "swim", "ladder", "crawl" };
@@ -67,6 +74,13 @@ namespace PMW.EditorTools
             set.Emote2 = Pick(7, set.Emote2);
             set.Emote3 = Pick(8, set.Emote3);
             set.Emote4 = Pick(9, set.Emote4);
+            set.Lie = Pick(10, set.Lie);
+            set.Eat = Pick(11, set.Eat);
+            set.Drink = Pick(12, set.Drink);
+            set.Talk = Pick(13, set.Talk);
+            set.Use = Pick(14, set.Use);
+            set.Relax = Pick(15, set.Relax);
+            set.Wash = Pick(16, set.Wash);
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             return found;
@@ -85,6 +99,8 @@ namespace PMW.EditorTools
             ctrl.AddParameter("Emote", AnimatorControllerParameterType.Int);
             ctrl.AddParameter("EmoteTrigger", AnimatorControllerParameterType.Trigger);
             ctrl.AddParameter("Seated", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Activity", AnimatorControllerParameterType.Int);
+            ctrl.AddParameter("InActivity", AnimatorControllerParameterType.Bool);
             // Grounded must start true or characters begin in the fall state.
             var ps = ctrl.parameters;
             foreach (var p in ps) if (p.name == "Grounded") p.defaultBool = true;
@@ -153,6 +169,27 @@ namespace PMW.EditorTools
                 var interrupt = st.AddTransition(loco);
                 interrupt.AddCondition(AnimatorConditionMode.Greater, 0.5f, "Speed");
                 Quick(interrupt, 0.2f);
+            }
+
+            // Activities (life system / interactions): Act_<Name>, entered from any state, left when InActivity = false.
+            var acts = new (PMW.Actors.ActivityAnim anim, AnimationClip clip)[]
+            {
+                (PMW.Actors.ActivityAnim.Sit, set.Sit), (PMW.Actors.ActivityAnim.Lie, set.Lie), (PMW.Actors.ActivityAnim.Eat, set.Eat),
+                (PMW.Actors.ActivityAnim.Drink, set.Drink), (PMW.Actors.ActivityAnim.Talk, set.Talk), (PMW.Actors.ActivityAnim.Use, set.Use),
+                (PMW.Actors.ActivityAnim.Relax, set.Relax != null ? set.Relax : set.Sit), (PMW.Actors.ActivityAnim.Wash, set.Wash != null ? set.Wash : set.Use),
+            };
+            foreach (var (anim, clip) in acts)
+            {
+                var st = sm.AddState("Act_" + anim);
+                st.motion = clip != null ? clip : set.Idle;
+                var enter = sm.AddAnyStateTransition(st);
+                enter.AddCondition(AnimatorConditionMode.If, 0, "InActivity");
+                enter.AddCondition(AnimatorConditionMode.Equals, (int)anim, "Activity");
+                enter.canTransitionToSelf = false;
+                Quick(enter, 0.25f);
+                var leave = st.AddTransition(loco);
+                leave.AddCondition(AnimatorConditionMode.IfNot, 0, "InActivity");
+                Quick(leave, 0.3f);
             }
 
             EditorUtility.SetDirty(ctrl);

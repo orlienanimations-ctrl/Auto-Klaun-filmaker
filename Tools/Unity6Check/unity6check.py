@@ -22,7 +22,10 @@ import glob, json, os, re, shutil, subprocess, sys, tarfile
 
 EDITOR_ROOT, PROJECT_ASSETS, WORK = (os.path.abspath(a) for a in sys.argv[1:4])
 NO_UGUI = "--no-ugui" in sys.argv
-DATA = os.path.join(EDITOR_ROOT, "Editor", "Data")
+# Windows/Linux: <root>/Editor/Data · macOS: <root>/Unity.app/Contents (or the .app itself)
+if os.path.isdir(os.path.join(EDITOR_ROOT, "Unity.app", "Contents")): DATA = os.path.join(EDITOR_ROOT, "Unity.app", "Contents")
+elif EDITOR_ROOT.endswith(".app"): DATA = os.path.join(EDITOR_ROOT, "Contents")
+else: DATA = os.path.join(EDITOR_ROOT, "Editor", "Data")
 MANAGED = os.path.join(DATA, "Managed", "UnityEngine")
 PKGMGR = os.path.join(DATA, "Resources", "PackageManager")
 

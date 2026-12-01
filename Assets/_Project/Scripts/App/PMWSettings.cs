@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using PMW.Actors;
 using PMW.Gameplay;
+using PMW.Life;
 using PMW.Media;
 using PMW.World;
 using UnityEngine;
@@ -28,6 +29,12 @@ namespace PMW.App
         public float ExtrasRadius = 60f;
         [Tooltip("Characters used for extras. Empty = all characters of the catalog.")]
         public List<CharacterDefinition> ExtrasPool = new List<CharacterDefinition>();
+
+        [Header("Leben (Bedürfnisse, Aktivitäten, Tagesabläufe)")]
+        [Tooltip("Leer = eingebaute Standardwerte. Der Setup Wizard legt ein bearbeitbares Asset an.")]
+        public LifeSettings Life;
+        [Tooltip("Auch zu Statisten wechseln können (Charakterwechsel).")]
+        public bool SwitchIncludesExtras;
 
         [Header("Content")]
         public PropCatalog Props;

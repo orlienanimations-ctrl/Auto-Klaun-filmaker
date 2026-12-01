@@ -22,6 +22,14 @@ namespace PMW.App
         public string VehicleActorId; // character sitting in this vehicle
     }
 
+    [Serializable]
+    public sealed class LifeStateEntry
+    {
+        public string ActorId;
+        public List<string> NeedIds = new List<string>();
+        public List<float> Values = new List<float>();
+    }
+
     /// <summary>
     /// One production = one film + the game state it was made in. Game and film share this single file:
     /// production.json (+ takes/*.take) in persistentDataPath/Productions/&lt;name&gt;/.
@@ -44,6 +52,7 @@ namespace PMW.App
         public List<FilmCameraData> Cameras = new List<FilmCameraData>();
         public SequenceData Sequence = new SequenceData();
         public GameProgressData Progress = new GameProgressData();
+        public List<LifeStateEntry> LifeStates = new List<LifeStateEntry>();
         public float SequenceCursor;
     }
 
@@ -91,6 +100,7 @@ namespace PMW.App
             data.Cameras = data.Cameras ?? new List<FilmCameraData>();
             data.Sequence = data.Sequence ?? new SequenceData();
             data.Progress = data.Progress ?? new GameProgressData();
+            data.LifeStates = data.LifeStates ?? new List<LifeStateEntry>();
             return data;
         }
 
